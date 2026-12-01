@@ -1,0 +1,94 @@
+# 저장소 루트는 패키지가 아니라 uv workspace 예요. 패키지는 packages/* 에 있어요.
+# 검사 도구 설정은 여기 한 곳에 두고 모든 패키지에 같이 적용해요.
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+heimdall-core = { workspace = true }
+heimdall-data = { workspace = true }
+heimdall-studio = { workspace = true }
+heimdall-serve = { workspace = true }
+
+[dependency-groups]
+dev = [
+	# 검사 · 테스트가 모든 패키지를 불러올 수 있게 같이 설치해요
+	"heimdall-core",
+	"heimdall-data",
+	"heimdall-studio",
+	"heimdall-serve[diarize]",
+	"httpx>=0.27",  # FastAPI TestClient
+	"ruff>=0.8",
+	"complexipy>=5.1",
+	"pyright>=1.1.390",
+	"pytest>=8",
+	"pre-commit>=4",
+]
+
+# ── ruff: 린트 + 포맷 ────────────────────────────────
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["packages/*/src", "packages/*/tests"]
+# 문서 속 예시 코드(❌ 예시 포함)는 일부러 규칙을 어기므로 검사하지 않아요
+extend-exclude = ["*.md"]
+
+[tool.ruff.format]
+indent-style = "tab"
+quote-style = "single"
+
+[tool.ruff.lint]
+select = [
+	"E", "W", "F",   # pycodestyle · pyflakes
+	"I",             # 임포트 순서
+	"N",             # 네이밍
+	"UP",            # 최신 문법
+	"B",             # 흔한 버그
+	"C90",           # 순환복잡도
+	"ANN",           # 타입 주석 (ANN401 = Any 금지)
+	"BLE",           # except Exception 남발 금지
+	"S110",          # 빈 except: pass 금지
+	"E722",          # 맨 except 금지
+	"SIM",           # 단순하게
+	"RET",           # return 정리
+	"PTH",           # pathlib 사용
+	"RUF",
+	"D",             # docstring (Google 스타일)
+]
+ignore = [
+	# 탭 들여쓰기를 쓰므로 공백 들여쓰기 전제 규칙은 꺼요 (ruff 포매터 권장 설정)
+	"W191", "E101", "E111", "E114", "E117",
+	# 한국어 주석 · 문자열의 전각 문자를 오탐하지 않게 꺼요
+	"RUF001", "RUF002", "RUF003",
+	# 탭 들여쓰기와 부딪히는 docstring 규칙이라 꺼요 (ruff 포매터 권장 설정)
+	"D206",
+	# 영어 첫 글자 대문자 규칙이라, manifest · test 같은 코드 낱말로 시작하는 한국어 docstring 에 안 맞아요
+	"D403",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.isort]
+known-first-party = ["heimdall"]
+
+# ── complexipy: 인지복잡도 ≤ 15 ──────────────────────
+[tool.complexipy]
+paths = ["packages/core/src", "packages/data/src", "packages/studio/src", "packages/serve/src"]
+max-complexity-allowed = 15
+
+# ── pyright: 타입 검사 ───────────────────────────────
+[tool.pyright]
+include = ["packages"]
+pythonVersion = "3.11"
+typeCheckingMode = "standard"
+
+# ── pytest ───────────────────────────────────────────
+[tool.pytest.ini_options]
+testpaths = ["packages/*/tests"]
+# 패키지마다 test_data.py 같은 같은 이름 파일이 생겨도 부딪히지 않게 해요
+# GPU 스모크 테스트는 느리고 GPU 가 있어야 해서 평소엔 빼요. -m gpu 로 따로 돌려요
+addopts = "--import-mode=importlib -m 'not gpu'"
+markers = ["gpu: GPU 로 학습 · 채점 · 변환을 끝까지 돌리는 스모크 테스트"]

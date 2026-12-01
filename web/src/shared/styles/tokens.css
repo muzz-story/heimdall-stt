@@ -1,0 +1,54 @@
+/* docs/design-guide.md 의 토큰 그대로예요. 값을 바꿀 때는 가이드도 같이 바꿔요. */
+:root {
+	--color-bg: #F4F5F7;
+	--color-surface: #FFFFFF;
+	--color-surface-muted: #F7F8FA;
+	--color-border: #E1E4EA;
+	--color-divider: #EEF0F3;
+	--color-input-border: #C5CAD3;
+	--color-text: #16181D;
+	--color-text-secondary: #4A4F5C;
+	--color-text-tertiary: #5B6170;
+	--color-header: #16181D;
+	--color-header-text-muted: #C9CDD6;
+	--color-header-chip-bg: #2A2E36;
+	--color-header-chip-text: #E3E6EC;
+	--color-surface-hover: #EEF1F6;
+
+	--color-primary: #2457D6;
+	--color-primary-hover: #1A3FA0;
+	--color-primary-soft: #E6EDFC;
+	--color-primary-faint: #F5F8FE;
+	--color-primary-border: #C7D5F6;
+
+	--color-success-text: #1F6B43;
+	--color-success-bg: #E5F4EC;
+	--color-success: #1F7A4D;
+	--color-warning-text: #9A3A0A;
+	--color-warning-bg: #FCEEE2;
+	--color-warning: #C2410C;
+	--color-warning-border: #E8B48C;
+	--color-neutral-text: #3F4451;
+	--color-neutral-bg: #ECEEF2;
+	--color-neutral: #8A909C;
+	--color-dev-text: #134E48;
+	--color-dev-bg: #E6F4F1;
+	--color-dev: #0F766E;
+	--color-chart-baseline: #B8C4DC;
+
+	--color-note-bg: #F5F2FC;
+	--color-note-border: #DCD3F3;
+	--color-note-tag: #5B3FB8;
+	--color-note-text: #2E2A3A;
+
+	--font-sans: 'IBM Plex Sans KR', system-ui, sans-serif;
+	--font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+	--radius-sm: 6px;
+	--radius-md: 8px;
+	--radius-lg: 12px;
+	--radius-pill: 999px;
+	--space-section: 18px;
+	--space-card: 20px;
+	--touch-min: 44px;
+}

@@ -1,0 +1,81 @@
+.eval-jobs
+{
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.eval-jobs__row
+{
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px 0;
+	border-bottom: 1px solid var(--color-divider);
+	font-size: 13px;
+}
+
+.eval-jobs__row:last-child
+{
+	border-bottom: 0;
+}
+
+.eval-jobs__head
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+}
+
+.eval-jobs__actions
+{
+	display: inline-flex;
+	gap: 6px;
+	margin-left: auto;
+}
+
+.eval-jobs__live
+{
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.eval-jobs__progress
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+}
+
+/* 진행 막대는 내용이 없어서 flex 안에서는 너비가 0 이 돼요. 남은 칸을 채우게 해요 */
+.eval-jobs__progress .progress
+{
+	flex: 1 1 240px;
+}
+
+.eval-jobs__now
+{
+	display: flex;
+	gap: 8px;
+	color: var(--color-text-secondary);
+}
+
+.eval-jobs__now strong
+{
+	flex: none;
+	color: var(--color-text);
+}
+
+.eval-jobs__now .mono,
+.eval-jobs__error
+{
+	overflow-wrap: anywhere;
+}
+
+.eval-jobs__error
+{
+	color: var(--color-warning-text);
+}

@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+.env
+.env.*
+
+# 학습 데이터 · 결과는 저장소에 넣지 않아요 (WSL 홈의 stt-studio-data/ 에 둬요)
+/data/
+runs/
+models/
+*.wav
+*.flac
+*.mp3
+.complexipy_cache/
+
+# 웹 화면 (web/)
+node_modules/

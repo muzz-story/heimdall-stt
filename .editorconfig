@@ -1,0 +1,22 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = tab
+indent_size = 4
+tab_width = 4
+
+# YAML · TOML 일부 도구는 탭을 못 읽어서 공백을 써요
+[*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+# Windows PowerShell 5.1 은 BOM 이 없는 UTF-8 을 ANSI 로 읽어서 한글 안내가 깨져요
+[*.ps1]
+charset = utf-8-bom

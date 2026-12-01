@@ -1,0 +1,158 @@
+.settings-page
+{
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-section);
+}
+
+.settings-page__section
+{
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.settings-page__section > header h2
+{
+	margin: 0;
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.settings-page__section > header p
+{
+	margin: 4px 0 0;
+}
+
+/* 같은 묶음의 카드는 같은 높이로 두 칸씩 놓아요 */
+.settings-page__grid
+{
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
+	gap: 16px;
+	align-items: stretch;
+}
+
+/* 로그인 켜기: 왼쪽 지금 · 켜면 비교, 오른쪽 첫 관리자 만들기 */
+.settings-page__enable
+{
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+	gap: 16px 32px;
+	align-items: start;
+}
+
+.settings-page__compare
+{
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 12px 0 0;
+}
+
+.settings-page__compare div
+{
+	padding: 12px 14px;
+	border-radius: var(--radius-md);
+	background: var(--color-surface-muted);
+}
+
+.settings-page__compare dt
+{
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.settings-page__compare dd
+{
+	margin: 4px 0 0;
+	color: var(--color-text-secondary);
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+.settings-page__subhead
+{
+	margin: 20px 0 0;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+/* 사용자 표 안의 고르기 · 입력칸 (Field 밖이라 같은 모양을 여기서 줘요) */
+.users-card__actions
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.settings-page .data-table :is(select, input)
+{
+	min-height: 36px;
+	padding: 0 10px;
+	border: 1px solid var(--color-input-border);
+	border-radius: var(--radius-md);
+	background-color: var(--color-surface);
+	color: var(--color-text);
+	font: 400 13px var(--font-sans);
+}
+
+.settings-page .data-table select
+{
+	padding-right: 30px;
+	background-image:
+		linear-gradient(45deg, transparent 50%, var(--color-text-secondary) 50%),
+		linear-gradient(135deg, var(--color-text-secondary) 50%, transparent 50%);
+	background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+	background-size: 5px 5px;
+	background-repeat: no-repeat;
+	appearance: none;
+	cursor: pointer;
+}
+
+.settings-page .data-table :is(select, input):focus
+{
+	border-color: var(--color-primary);
+	outline: none;
+	box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.settings-page__form
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.settings-page__form .field
+{
+	flex: 1 1 220px;
+}
+
+.settings-page__checks
+{
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 12px 0 0;
+	padding: 0;
+	list-style: none;
+	font-size: 13px;
+}
+
+.settings-page__checks li
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.settings-page__warning
+{
+	margin: 6px 0 0;
+	font-size: 13px;
+}

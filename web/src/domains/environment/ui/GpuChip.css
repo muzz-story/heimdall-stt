@@ -1,0 +1,7 @@
+.gpu-chip {
+	padding: 4px 10px;
+	border-radius: var(--radius-pill);
+	background: var(--color-header-chip-bg);
+	color: var(--color-header-chip-text);
+	font: 500 12px var(--font-mono);
+}

@@ -1,0 +1,11 @@
+.model-select { display: flex; flex-direction: column; gap: var(--space-section); }
+.model-select .data-table__table { min-width: 680px; }
+.model-select__lead { margin-top: -6px; font-size: 13px; color: var(--color-text-secondary); }
+.model-select__target { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 12px; }
+.model-select__fit { font-size: 13px; font-weight: 600; }
+.model-select__fit--full { color: var(--color-success-text); }
+.model-select__fit--partial { color: var(--color-warning-text); }
+.model-select__fit--cloud { color: var(--color-neutral-text); }
+/* 할 일 칸은 오른쪽 끝에 붙여, 재기 버튼이 있든 없든 '학습' 버튼 줄이 맞아요 */
+.model-select__actions { display: flex; justify-content: flex-end; gap: 8px; }
+.model-select td.data-table__num + td { padding-left: 16px; }

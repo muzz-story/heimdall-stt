@@ -1,0 +1,8 @@
+# 이미지는 pyproject · uv.lock · packages 만 써요. 나머지(웹 · 문서 · 캐시 · 데이터 · 키)는 보내지 않아요.
+*
+!pyproject.toml
+!uv.lock
+!packages/
+packages/*/tests/
+**/__pycache__/
+**/*.pyc

@@ -1,0 +1,36 @@
+.audit-page
+{
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-section);
+}
+
+.audit-page__filters
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 20px;
+	margin-bottom: 12px;
+}
+
+.audit-page__filters input:not([type='checkbox'])
+{
+	min-width: 200px;
+}
+
+.audit-page__when
+{
+	white-space: nowrap;
+	color: var(--color-text-secondary);
+	font-size: 13px;
+}
+
+/* 자세히 칸은 길어도 표를 넓히지 않고 줄을 바꿔요 */
+.audit-page__detail
+{
+	max-width: 360px;
+	color: var(--color-text-secondary);
+	font-size: 13px;
+	overflow-wrap: anywhere;
+}

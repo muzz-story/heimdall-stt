@@ -1,0 +1,79 @@
+.import-page
+{
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-section);
+}
+
+.import-page__cards
+{
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+	gap: 16px;
+	align-items: start;
+}
+
+.import-page__form
+{
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin-top: 12px;
+}
+
+.import-page__form--row
+{
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: flex-end;
+}
+
+.import-page__form--row .field
+{
+	flex: 1 1 180px;
+}
+
+.import-page__next
+{
+	align-self: flex-end;
+	font-weight: 600;
+}
+
+/* 출처 더하기: 위 줄은 입력칸 셋(도움말 길이가 달라도 칸 윗선을 맞춰요), 아래 줄은 체크 · 버튼 */
+.import-page__source
+{
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	margin-top: 16px;
+	padding-top: 16px;
+	border-top: 1px solid var(--color-divider);
+}
+
+.import-page__subhead
+{
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.import-page__fields
+{
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+	gap: 12px 16px;
+	align-items: start;
+}
+
+.import-page__submit
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 24px;
+}
+
+.import-page__submit .button
+{
+	margin-left: auto;
+}

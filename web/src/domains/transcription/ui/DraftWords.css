@@ -1,0 +1,8 @@
+.draft-words { font-size: 18px; line-height: 1.9; }
+.low-word {
+	border-radius: 3px;
+	background: var(--color-warning-bg);
+	color: inherit;
+	text-decoration: underline 2px var(--color-warning);
+	text-underline-offset: 4px;
+}

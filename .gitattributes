@@ -1,0 +1,2 @@
+# Windows 에서 받아도 줄 끝을 LF 로 둬요. WSL 의 make · 셸 · ruff format 이 CRLF 에서 깨져요
+* text=auto eol=lf

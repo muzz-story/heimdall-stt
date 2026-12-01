@@ -1,0 +1,33 @@
+# 출처 장부: 데이터 폴더(HEIMDALL_DATA_ROOT) 바로 아래 sources.yaml 로 복사해 적어요.
+# 여기 없는 출처로는 heimdall-data import 가 거절돼요.
+#
+# kind    : own(직접 녹음) · aihub · public(공개 데이터) · tts(합성). 평가셋에는 own 만 들어가요
+# license : 라이선스나 이용 조건 (필수)
+# upload  : 클라우드 학습 패키지에 넣어도 되는지 (기본 false)
+# publish : 모델 · 데이터를 공개할 때 처리. include 또는 exclude (기본 exclude)
+
+own-rec:
+  kind: own
+  license: 본인 녹음 (녹음된 사람 모두 연구용 사용에 동의)
+  upload: true
+  publish: exclude
+
+tts-check:
+  kind: tts
+  license: Windows 음성 합성 (학습 확인용)
+  upload: true
+  publish: exclude
+
+# 허깅페이스 kresnik/zeroth_korean (openslr.org/40). CC BY 4.0 이라 쓸 때 출처를 밝혀요.
+# 공식 train · test 는 화자가 겹치지 않아요. test 는 일반 성능 체크셋(--general zeroth-test)으로 써요.
+zeroth:
+  kind: public
+  license: CC BY 4.0 (Zeroth-Korean, Lucas Jo · Wonkyum Lee)
+  upload: true
+  publish: exclude
+
+zeroth-test:
+  kind: public
+  license: CC BY 4.0 (Zeroth-Korean, Lucas Jo · Wonkyum Lee)
+  upload: true
+  publish: exclude

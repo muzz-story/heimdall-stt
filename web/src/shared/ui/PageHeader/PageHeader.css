@@ -1,0 +1,8 @@
+.page-header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+.page-header__text { flex: 1 1 320px; }
+.page-header__step { font-size: 13px; font-weight: 600; color: var(--color-primary); }
+.page-header__title { margin-top: 4px; font-size: 26px; font-weight: 700; }
+.page-header__lead { margin-top: 6px; font-size: 15px; color: var(--color-text-secondary); }
+.page-header__aside { flex: 0 1 340px; min-width: 240px; }
+/* 머리말 옆 고르기(실험 · 모델)는 오른쪽 끝에 붙여요 */
+.page-header__aside > .field--inline { justify-content: flex-end; }

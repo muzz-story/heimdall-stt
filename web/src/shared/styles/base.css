@@ -1,0 +1,27 @@
+/* 모든 화면이 같이 쓰는 바탕이에요. 색 · 둥글기 · 글꼴은 tokens.css 의 변수만 써요 (docs/design-guide.md). */
+
+* { box-sizing: border-box; }
+
+body {
+	margin: 0;
+	background: var(--color-bg);
+	color: var(--color-text);
+	font: 400 14px / 1.55 var(--font-sans);
+}
+
+h1, h2, h3, p, pre { margin: 0; }
+a { color: var(--color-primary); }
+a:hover { color: var(--color-primary-hover); }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+/* 자주 쓰는 글자 모양 */
+.mono { font-family: var(--font-mono); }
+.muted { color: var(--color-text-tertiary); font-size: 13px; }
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}

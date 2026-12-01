@@ -1,0 +1,31 @@
+.trust__lead { margin-top: -10px; font-size: 13px; color: var(--color-text-secondary); }
+.trust__checks {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.trust__check {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 14px;
+	border: 1px solid var(--color-border);
+	border-radius: 10px;
+	font-size: 13px;
+}
+.trust__check-head { display: flex; align-items: center; gap: 8px; }
+.trust__check-name { flex: 1; font-size: 14px; font-weight: 700; }
+.trust__check-desc { color: var(--color-text-secondary); }
+.trust__lock {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	padding-top: 14px;
+	border-top: 1px solid var(--color-divider);
+	color: var(--color-warning-text);
+}
+.trust__lock-text { flex: 1 1 260px; font-size: 14px; color: var(--color-text); }

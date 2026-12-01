@@ -1,0 +1,8 @@
+.kbd {
+	padding: 2px 6px;
+	border: 1px solid var(--color-input-border);
+	border-radius: 4px;
+	background: var(--color-surface);
+	color: var(--color-neutral-text);
+	font: 500 11px var(--font-mono);
+}

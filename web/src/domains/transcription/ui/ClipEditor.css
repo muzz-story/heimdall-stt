@@ -1,0 +1,40 @@
+.clip-editor { gap: 16px; }
+.clip-editor .card__title { font-size: 15px; font-weight: 500; }
+.clip-editor__label {
+	margin-bottom: 6px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--color-text-tertiary);
+}
+.field .clip-editor__text {
+	border: 1.5px solid var(--color-primary);
+	font-size: 17px;
+}
+.clip-editor__flags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 18px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.clip-editor__flags legend { width: 100%; padding: 0; }
+.clip-editor__footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	padding-top: 14px;
+	border-top: 1px solid var(--color-divider);
+}
+.clip-editor__keys {
+	display: flex;
+	flex: 1 1 280px;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+	font-size: 12px;
+	color: var(--color-text-tertiary);
+}
+.clip-editor__history summary { cursor: pointer; font-size: 13px; color: var(--color-text-secondary); }
+.clip-editor__history ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }

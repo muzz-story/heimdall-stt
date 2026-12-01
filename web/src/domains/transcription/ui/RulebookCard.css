@@ -1,0 +1,3 @@
+.rulebook-card__editor { display: flex; flex-direction: column; gap: 12px; }
+.rulebook-card__text { font-size: 13px; line-height: 1.6; }
+.rulebook-card__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }

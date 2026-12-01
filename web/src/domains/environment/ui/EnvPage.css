@@ -1,0 +1,52 @@
+.env-page
+{
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-section);
+}
+
+.env-page__summary
+{
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+	gap: 16px;
+}
+
+.env-page__value
+{
+	margin: 0 0 4px;
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.env-page__columns
+{
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+	gap: 16px;
+	align-items: start;
+}
+
+.env-page__checks
+{
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 0 0 12px;
+	padding: 0;
+	list-style: none;
+	font-size: 14px;
+}
+
+.env-page__checks li
+{
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+}
+
+.env-page__next
+{
+	align-self: flex-end;
+	font-weight: 600;
+}

@@ -1,0 +1,7 @@
+# 전사 규칙서 v1 의 채점용 정규화 예시예요. 규칙서를 정하면 여기에 맞춰 고쳐요.
+version: v1
+replace:
+  - pattern: '\((웃음|기침|잡음)\)'   # 소리 표시는 채점에서 빼요
+  - pattern: '\[unk\]'              # 못 알아들음 표시
+  - pattern: '\b(음|어|아)\b'        # 추임새
+remove_spaces: true

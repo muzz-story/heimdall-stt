@@ -1,0 +1,106 @@
+.assistant
+{
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	height: 100%;
+	padding: 16px;
+}
+
+.assistant__header h2
+{
+	margin: 0;
+	font-size: 15px;
+}
+
+.assistant__header p
+{
+	margin: 2px 0 0;
+	font-size: 12px;
+}
+
+.assistant__messages
+{
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 10px;
+	min-height: 120px;
+	margin: 0;
+	padding: 0;
+	overflow-y: auto;
+	list-style: none;
+}
+
+.assistant__bubble
+{
+	max-width: 92%;
+	padding: 10px 12px;
+	border-radius: var(--radius-lg);
+	font-size: 13px;
+	line-height: 1.6;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.assistant__bubble p
+{
+	margin: 0;
+}
+
+.assistant__bubble--assistant
+{
+	align-self: flex-start;
+	background: var(--color-surface-muted);
+	color: var(--color-text);
+}
+
+.assistant__bubble--user
+{
+	align-self: flex-end;
+	background: var(--color-primary);
+	color: var(--color-surface);
+}
+
+.assistant__plan
+{
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-top: 8px;
+	padding: 10px 12px;
+	border: 1px solid var(--color-primary-border);
+	border-radius: var(--radius-md);
+	background: var(--color-primary-faint);
+	white-space: normal;
+}
+
+.assistant__plan-label
+{
+	color: var(--color-primary);
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.assistant__plan-actions
+{
+	display: flex;
+	gap: 6px;
+}
+
+.assistant__composer
+{
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.assistant__composer textarea
+{
+	padding: 8px 10px;
+	border: 1px solid var(--color-input-border);
+	border-radius: var(--radius-md);
+	font: inherit;
+	font-size: 13px;
+	resize: vertical;
+}

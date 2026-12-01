@@ -1,0 +1,9 @@
+.review-progress { display: flex; flex-direction: column; gap: 6px; }
+.review-progress__head {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	font-size: 13px;
+	color: var(--color-text-secondary);
+}
+.review-progress__head strong { color: var(--color-text); }

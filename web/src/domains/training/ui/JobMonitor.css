@@ -1,0 +1,24 @@
+.job-monitor { gap: 16px; }
+.job-monitor .card__title { font-size: 16px; }
+.job-monitor__now {
+	display: flex;
+	gap: 8px;
+	font-size: 13px;
+	color: var(--color-text-secondary);
+}
+.job-monitor__now strong { flex: none; color: var(--color-text); }
+.job-monitor__now .mono { overflow-wrap: anywhere; }
+.job-monitor__steps { font-size: 13px; color: var(--color-text-secondary); }
+.job-monitor__body { display: flex; flex-wrap: wrap; gap: 20px; }
+.job-monitor__chart { flex: 2 1 420px; min-width: 0; }
+.job-monitor__side {
+	display: flex;
+	flex: 1 1 240px;
+	flex-direction: column;
+	gap: 20px;
+	padding-left: 20px;
+	border-left: 1px solid var(--color-divider);
+}
+@media (max-width: 800px) {
+	.job-monitor__side { padding-left: 0; border-left: 0; }
+}

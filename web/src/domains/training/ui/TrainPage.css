@@ -1,0 +1,14 @@
+.train-page { display: flex; flex-direction: column; gap: var(--space-section); }
+.train-page__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.train-page__chips li {
+	padding: 6px 12px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-pill);
+	background: var(--color-surface);
+}
+.train-page__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+/* 작업 고르기 · 버튼 둘을 한 줄로 (기본 340px 옆칸에서는 버튼이 아래로 떨어져요) */
+.train-page .page-header__aside { flex: 0 1 auto; }
+.train-page__actions .field select { min-width: 220px; }
+.train-page__resume { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.train-page__resume-error { display: block; margin-top: 6px; color: var(--color-warning-text); }

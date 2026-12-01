@@ -1,0 +1,201 @@
+/* 앱 틀: 상단바 + (단계 메뉴 | 작업 영역 | 도우미). 좁은 화면에서는 메뉴가 위로 쌓여요 */
+#root { display: flex; flex-direction: column; min-height: 100dvh; }
+
+.top-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 16px;
+	min-height: 56px;
+	padding: 8px 20px;
+	background: var(--color-header);
+	color: var(--color-surface);
+}
+.top-bar__brand { font-size: 16px; font-weight: 700; }
+.top-bar__project { font-size: 13px; color: var(--color-header-text-muted); }
+.top-bar__space { flex: 1; }
+.top-bar__toggle {
+	min-height: 36px;
+	padding: 0 14px;
+	border: 1px solid var(--color-header-text-muted);
+	border-radius: var(--radius-md);
+	background: transparent;
+	color: var(--color-surface);
+	font: inherit;
+	font-size: 13px;
+	cursor: pointer;
+}
+.top-bar__user { color: var(--color-header-text-muted); font-size: 13px; }
+.top-bar__off {
+	padding: 4px 10px;
+	border-radius: var(--radius-pill);
+	background: var(--color-warning-bg);
+	color: var(--color-warning-text);
+	font-size: 12px;
+	font-weight: 600;
+	text-decoration: none;
+}
+.top-bar__off:hover { color: var(--color-warning-text); text-decoration: underline; }
+.top-bar__toggle[aria-pressed='true'] { background: var(--color-header-chip-bg); color: var(--color-header-chip-text); }
+
+.app-layout { display: flex; flex: 1; flex-wrap: wrap; align-items: stretch; }
+.app-layout__work {
+	display: flex;
+	flex: 999 1 560px;
+	flex-direction: column;
+	min-width: 0;
+	padding: 28px 32px;
+}
+
+/* 작업 영역 맨 아래 줄: 내용이 짧아도 바닥에 붙어요 */
+.app-footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 8px 16px;
+	margin-top: auto;
+	padding-top: 24px;
+	border-top: 1px solid var(--color-divider);
+	color: var(--color-text-tertiary);
+	font-size: 12px;
+}
+.app-footer__credits { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; }
+.app-footer__credits a { color: var(--color-text-secondary); }
+
+/* 도우미 패널: 좁은 화면은 300~360px, 넓은 화면은 왼쪽 가장자리를 끌어 300~720px (화면 절반까지) */
+.app-layout__assistant {
+	position: relative;
+	display: flex;
+	flex: 1 1 300px;
+	flex-direction: column;
+	max-width: 360px;
+	background: var(--color-surface);
+	border-left: 1px solid var(--color-border);
+}
+.app-layout__resize { display: none; }
+
+/* 사용 설명 패널: 지금 화면의 순서 · 팁 · 지킬 것. 도우미와 같이 열 수 있어요 */
+.help-panel {
+	display: flex;
+	flex: 1 1 300px;
+	flex-direction: column;
+	gap: 14px;
+	max-width: 360px;
+	padding: 20px;
+	background: var(--color-surface);
+	border-left: 1px solid var(--color-border);
+	font-size: 13px;
+	line-height: 1.65;
+}
+.help-panel__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.help-panel__eyebrow { margin: 0; font-size: 12px; font-weight: 600; color: var(--color-primary); }
+.help-panel__title { margin: 2px 0 0; font-size: 16px; font-weight: 700; }
+.help-panel__close {
+	flex: none;
+	min-height: 32px;
+	padding: 0 10px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-surface);
+	color: var(--color-text-secondary);
+	font: inherit;
+	font-size: 12px;
+	cursor: pointer;
+}
+.help-panel__close:hover { background: var(--color-surface-hover); color: var(--color-text); }
+.help-panel__summary { margin: 0; color: var(--color-text-secondary); }
+.help-panel h3 { margin: 0 0 6px; font-size: 13px; font-weight: 700; }
+.help-panel__steps,
+.help-panel__list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding-left: 20px; }
+.help-panel__steps li::marker { color: var(--color-primary); font-weight: 700; }
+.help-panel__cautions {
+	padding: 12px 14px;
+	border: 1px solid var(--color-warning-border);
+	border-radius: var(--radius-md);
+	background: var(--color-warning-bg);
+	color: var(--color-warning-text);
+}
+
+/* 단계 메뉴: sticky 를 쓰지 않아요 */
+.step-menu {
+	display: flex;
+	flex: 1 1 220px;
+	flex-direction: column;
+	gap: 2px;
+	max-width: 256px;
+	padding: 16px 12px;
+	background: var(--color-surface);
+	border-right: 1px solid var(--color-border);
+}
+.step-menu__label { padding: 4px 10px 8px; font-size: 12px; font-weight: 600; color: var(--color-text-tertiary); }
+.step-menu__list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.step-menu__extras { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-border); }
+.step-menu__item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: var(--touch-min);
+	padding: 8px 10px;
+	border-radius: var(--radius-md);
+	color: var(--color-text-secondary);
+	font-size: 14px;
+	text-decoration: none;
+}
+a.step-menu__item:hover { background: var(--color-surface-hover); color: var(--color-text); }
+.step-menu__item--on,
+a.step-menu__item--on:hover { background: var(--color-primary-soft); color: var(--color-text); font-weight: 600; }
+.step-menu__item--off { color: var(--color-text-tertiary); }
+.step-menu__number {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	border: 1.5px solid var(--color-input-border);
+	border-radius: 50%;
+	color: var(--color-text-tertiary);
+	font: 600 12px var(--font-mono);
+}
+.step-menu__item--on .step-menu__number {
+	background: var(--color-primary);
+	border-color: var(--color-primary);
+	color: var(--color-surface);
+}
+.step-menu__later { margin-left: auto; font-size: 11px; }
+
+/* 넓은 화면: 창 높이에 맞춰 페이지 스크롤을 없애고, 메뉴 · 작업 영역만 따로 스크롤해요 */
+@media (min-width: 1024px) {
+	#root { height: 100dvh; }
+	.app-layout { flex-wrap: nowrap; min-height: 0; }
+	.step-menu, .app-layout__work { overflow-y: auto; }
+	.app-layout__assistant { flex: 0 0 var(--assistant-width, 340px); max-width: 50vw; min-height: 0; }
+	.app-layout__resize {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: -4px;
+		z-index: 1;
+		display: block;
+		width: 8px;
+		cursor: col-resize;
+		touch-action: none;
+	}
+	.app-layout__resize::after {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 3px;
+		width: 2px;
+		background: transparent;
+		content: '';
+		transition: background 0.15s;
+	}
+	.app-layout__resize:is(:hover, :active, :focus-visible)::after { background: var(--color-primary); }
+	.app-layout__resize:focus-visible { outline: none; }
+}
+
+/* 좁은 화면: 메뉴가 작업 영역 위로 쌓일 때 한 줄을 다 차지해요 */
+@media (max-width: 800px) {
+	.step-menu { flex-basis: 100%; max-width: none; border-right: 0; border-bottom: 1px solid var(--color-border); }
+	.app-layout__work { padding: 20px 16px; }
+}

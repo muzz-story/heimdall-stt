@@ -1,0 +1,25 @@
+.experiments { display: flex; flex-direction: column; gap: var(--space-section); }
+.experiments .data-table__table { min-width: 900px; }
+.experiments__picked td { background: var(--color-primary-faint); }
+.experiments__change { min-width: 200px; overflow-wrap: anywhere; }
+.experiments__row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 16px; }
+.experiments__side { flex: 1 1 340px; }
+.experiments__lead { margin-top: -10px; font-size: 13px; color: var(--color-text-secondary); }
+.experiments__diff { margin: 0; }
+.experiments__diff > div {
+	display: grid;
+	grid-template-columns: 140px minmax(0, 1fr);
+	gap: 12px;
+	padding: 8px 0;
+	border-top: 1px solid var(--color-divider);
+	font-size: 14px;
+}
+.experiments__diff dt { font-size: 13px; color: var(--color-text-tertiary); overflow-wrap: anywhere; }
+.experiments__diff dd { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.experiments__recipe { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.experiments__recipe li {
+	padding: 5px 10px;
+	border-radius: var(--radius-sm);
+	background: var(--color-surface-muted);
+	font-size: 12px;
+}

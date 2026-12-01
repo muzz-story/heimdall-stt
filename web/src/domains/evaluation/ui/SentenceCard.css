@@ -1,0 +1,26 @@
+.sentences__lead { margin-top: -6px; font-size: 13px; color: var(--color-text-secondary); }
+.sentences { margin: 8px 0 0; padding: 0; list-style: none; }
+.sentences__row {
+	display: grid;
+	grid-template-columns: 64px minmax(0, 1fr);
+	gap: 6px 14px;
+	padding: 14px 0;
+	border-top: 1px solid var(--color-divider);
+	font-size: 15px;
+	line-height: 1.6;
+	overflow-wrap: anywhere;
+}
+.sentences__label { padding-top: 3px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; }
+.sentences__label--mine { color: var(--color-primary); }
+.sentences__text { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.sentences__count { color: var(--color-text-tertiary); font-size: 12px; }
+/* 색만으로 알리지 않게 밑줄 · 취소선을 같이 써요 */
+.sentences__wrong {
+	border-radius: 3px;
+	background: var(--color-warning-bg);
+	color: inherit;
+	text-decoration: underline 2px var(--color-warning);
+	text-underline-offset: 4px;
+}
+.sentences__missing { color: var(--color-warning-text); text-decoration-thickness: 2px; }
+.sentences__empty { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }

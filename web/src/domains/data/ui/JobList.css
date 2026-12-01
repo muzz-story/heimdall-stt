@@ -1,0 +1,164 @@
+.data-jobs
+{
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.data-jobs li
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+	padding: 10px 0;
+	border-bottom: 1px solid var(--color-divider);
+	font-size: 13px;
+}
+
+.data-jobs__progress
+{
+	display: flex;
+	flex: 1 1 100%;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+}
+
+/* 진행 막대는 내용이 없어서 flex 안에서는 너비가 0 이 돼요. 남은 칸을 채우게 해요 */
+.data-jobs__progress .progress
+{
+	flex: 1 1 240px;
+}
+
+/* 실패 · 중지 작업의 다시 하기 · 기록 지우기: 줄 오른쪽 끝에 붙어요 */
+.data-jobs__actions
+{
+	display: inline-flex;
+	gap: 6px;
+	margin-left: auto;
+}
+
+.data-jobs__error
+{
+	flex: 1 1 100%;
+	color: var(--color-warning-text);
+}
+
+/* 단계 화면 공통: 세로로 쌓기 · 카드 격자 · 다음 단계 링크 */
+.data-step
+{
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-section);
+}
+
+.data-step__grid
+{
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+	gap: 16px;
+	align-items: start;
+}
+
+.data-step__next
+{
+	align-self: flex-end;
+	font-weight: 600;
+}
+
+.data-step__list
+{
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 14px;
+}
+
+.data-step__list li
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 6px 10px;
+}
+
+.data-step__numbers
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 32px;
+	margin: 4px 0 12px;
+}
+
+.data-step__number b
+{
+	display: block;
+	font-size: 22px;
+}
+
+.evalset__general
+{
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	border: none;
+}
+
+.evalset__general legend
+{
+	margin-bottom: 6px;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+/* 표시 붙은 클립: 왼쪽 이름 · 표시 · 정보, 오른쪽 플레이어. 줄마다 가운데 맞춤 · 구분선 */
+.data-step__clips
+{
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.data-step__clips li
+{
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+	align-items: center;
+	gap: 6px 16px;
+	padding: 8px 0;
+	border-bottom: 1px solid var(--color-divider);
+}
+
+.data-step__clips li:last-child
+{
+	border-bottom: 0;
+}
+
+.data-step__clip
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 10px;
+	font-size: 14px;
+}
+
+.data-step__clips audio
+{
+	width: 100%;
+	height: 36px;
+}
+
+@media (max-width: 640px)
+{
+	.data-step__clips li
+	{
+		grid-template-columns: 1fr;
+	}
+}

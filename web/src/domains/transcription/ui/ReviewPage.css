@@ -1,0 +1,28 @@
+.review-page { display: flex; flex-direction: column; gap: var(--space-section); }
+
+/* 좁은 화면: 목록 · 편집기를 나란히 두거나 쌓고, 규칙서 · 노트는 아래로 */
+.review-page__body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+.review-page__body > .clip-list { flex: 1 1 240px; max-width: 320px; }
+/* 목록은 화면 높이만큼 잡고 스크롤을 따라와요 (편집기가 길어도 아래가 비지 않게) */
+@media (min-width: 700px) {
+	.review-page__body > .clip-list { position: sticky; top: 16px; max-height: calc(100dvh - 32px); }
+	.review-page__body .clip-list__items { flex: 1; min-height: 0; }
+}
+.review-page__body > .card { flex: 999 1 420px; }
+.review-page__side { display: flex; flex: 1 1 100%; flex-direction: column; gap: var(--space-section); }
+
+/* 넓은 화면: 목록 | 편집 | 규칙서 · 노트 세 칸이 남은 높이를 채우고, 넘치는 칸만 따로 스크롤해요 */
+@media (min-width: 1440px) and (min-height: 720px) {
+	.review-page { height: 100%; }
+	.review-page__body {
+		display: grid;
+		flex: 1;
+		grid-template-columns: minmax(240px, 300px) minmax(0, 1fr) minmax(280px, 380px);
+		align-items: stretch;
+		min-height: 0;
+	}
+	.review-page__body > * { min-height: 0; max-width: none; max-height: none; overflow-y: auto; }
+	.review-page__body > .clip-list { position: static; overflow: hidden; }
+	.clip-list__items { flex: 1; min-height: 0; }
+	.review-page__side .tech-note-grid { grid-template-columns: 1fr; }
+}

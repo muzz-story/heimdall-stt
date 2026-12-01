@@ -1,0 +1,2 @@
+.log-box { max-height: 320px; overflow: auto; border-radius: var(--radius-md); }
+.log-box .code-block { margin: 0; overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; }

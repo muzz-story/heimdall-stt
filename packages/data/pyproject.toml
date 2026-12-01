@@ -1,0 +1,31 @@
+[project]
+name = "heimdall-data"
+version = "0.1.0"
+description = "Heimdall 데이터 파이프라인: 녹음 · 공개 데이터 가져오기 · 자르기 · AI 초안 · 데이터셋/평가셋 버전 CLI"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+	"heimdall-core",
+	"av>=15",
+	"faster-whisper>=1.2",
+	"huggingface-hub>=1.0",
+	"numpy>=2.0",
+	"pyarrow>=20",
+	"psycopg[binary]>=3.2",
+	"pydantic>=2.14",
+	"pyyaml>=6.0",
+	"soundfile>=0.14",
+	"torch>=2.15",
+	"transformers>=5.24,<6",
+]
+
+[project.scripts]
+heimdall-data = "heimdall.data.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+# src/heimdall 은 여러 패키지가 같이 쓰는 namespace 라서 __init__.py 없이 통째로 넣어요
+packages = ["src/heimdall"]

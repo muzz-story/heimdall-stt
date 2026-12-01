@@ -1,0 +1,18 @@
+# 4060(8GB)에서 small 전체 학습. 경로는 데이터 폴더(~/stt-studio-data) 기준이에요.
+base_model: openai/whisper-small
+method: full            # full · decoder · lora
+train_manifest: datasets/data-v1/manifest.jsonl
+dev_manifest: evalsets/eval-v1/dev.jsonl
+rulebook: rulebooks/v1.yaml
+epochs: 3
+learning_rate: 1.0e-5
+batch_size: 4
+grad_accum: 4
+augment:
+  spec_augment: true
+  speed: [0.9, 1.1]
+  noise:                # 잡음 섞기. 끄려면 noise: null
+    dir: noise          # 데이터 폴더 기준. 16kHz 잡음 wav (하위 폴더까지 찾아요)
+    snr_db: [5, 20]     # 신호 대 잡음비 범위. 작을수록 시끄러워요
+    prob: 0.5           # 클립마다 잡음을 섞을 확률
+  phone: 0.0            # 전화 음질로 바꿀 확률 (전화 데이터를 노릴 때 0.2 쯤)

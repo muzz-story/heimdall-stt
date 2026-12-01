@@ -1,0 +1,13 @@
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	min-width: 0;
+	padding: var(--space-card);
+	background: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+}
+.card__header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.card__title { font-size: 17px; font-weight: 700; }
+.card__aside { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }

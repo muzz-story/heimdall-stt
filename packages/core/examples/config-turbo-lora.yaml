@@ -1,0 +1,16 @@
+# turbo LoRA(균형 프리셋). 4060 에서 배치 1 × 누적 16 으로 확인했어요:
+# 학습이 쓰는 VRAM 3.9GB (29초 클립 · 정답 180자까지), 스텝(16클립)당 약 8초.
+# 화면 · 브라우저가 GPU 를 2~4GB 써서 GPU 전체는 최대 7.5GB / 8GB 까지 찼어요.
+# 빠듯하니 학습할 때는 GPU 를 쓰는 프로그램(브라우저 · 게임 등)을 닫아 두세요.
+base_model: openai/whisper-large-v3-turbo
+method: lora
+train_manifest: datasets/data-v1/manifest.jsonl
+dev_manifest: evalsets/eval-v1/dev.jsonl
+rulebook: rulebooks/v1.yaml
+epochs: 3
+learning_rate: 1.0e-4
+batch_size: 1
+grad_accum: 16
+lora:
+  r: 16
+  alpha: 32

@@ -1,0 +1,32 @@
+[project]
+name = "heimdall-serve"
+version = "0.1.0"
+description = "Heimdall 서빙 (M6): faster-whisper CT2 받아쓰기 /v1 API"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+# 모델을 쓰는 쪽 서버에 올리는 패키지라 torch · 코어 없이 가볍게 둬요
+dependencies = [
+	# shortcut: faster-whisper 1.2.1 의 파일 읽기가 av 19 에서 없어진 metadata_errors 인자를 넘겨서
+	# 19 미만으로 묶어요. faster-whisper 가 고치면 풀어요
+	"av>=15,<19",
+	"fastapi>=0.115",
+	"faster-whisper>=1.2",
+	"numpy>=2.0",
+	"python-multipart>=0.0.18",
+	"uvicorn>=0.32",
+]
+
+[project.optional-dependencies]
+# 화자 분리는 torch 가 필요해서 선택 설치로 둬요: pip install heimdall-serve[diarize]
+diarize = ["pyannote-audio>=4.0", "torch>=2.8"]
+
+[project.scripts]
+heimdall-serve = "heimdall.serve.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+# src/heimdall 은 여러 패키지가 같이 쓰는 namespace 라서 __init__.py 없이 통째로 넣어요
+packages = ["src/heimdall"]

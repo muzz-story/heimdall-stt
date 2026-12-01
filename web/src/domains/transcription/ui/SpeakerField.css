@@ -1,0 +1,3 @@
+.speaker-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.speaker-field input { width: 180px; }
+.speaker-field__note { font-size: 13px; }

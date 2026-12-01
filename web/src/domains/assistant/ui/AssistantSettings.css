@@ -1,0 +1,64 @@
+.assistant-settings__form
+{
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin-top: 12px;
+}
+
+/* 도움말이 붙은 칸이 있어도 저장 버튼이 어긋나지 않게, 칸은 격자로 · 버튼은 아래 줄에 둬요 */
+.assistant-settings__fields
+{
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+	gap: 12px 8px;
+	align-items: start;
+}
+
+.assistant-settings__save
+{
+	display: flex;
+}
+
+.assistant-settings__oauth
+{
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-surface-muted);
+}
+
+.assistant-settings__oauth p
+{
+	margin: 0;
+}
+
+.assistant-settings__code
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px;
+}
+
+.assistant-settings__code p
+{
+	flex: 1 1 100%;
+}
+
+.assistant-settings__actions
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.assistant-settings__actions a.button
+{
+	display: inline-flex;
+	align-items: center;
+	text-decoration: none;
+}

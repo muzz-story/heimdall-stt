@@ -1,0 +1,37 @@
+[project]
+name = "heimdall-studio"
+version = "0.1.0"
+description = "Heimdall 스튜디오 API (M3): FastAPI · PostgreSQL · 작업 큐 · 워커 · SSE"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+	"heimdall-core",
+	"heimdall-data",
+	# 10단계 테스트에서 서빙을 명령으로 띄워요 (화자 분리 포함)
+	"heimdall-serve[diarize]",
+	"fastapi>=0.115",
+	"httpx>=0.27",
+	"huggingface-hub>=1.0",
+	"psycopg[binary]>=3.2",
+	"python-multipart>=0.0.18",
+	"pyyaml>=6.0",
+	"uvicorn>=0.32",
+	"anthropic>=2.14.0",
+	# https 용 자체 서명 인증서 (heimdall-studio cert)
+	"cryptography>=44",
+	"openai>=3.60.0",
+	"google-genai>=3.6.1",
+	"google-auth>=2.40",
+	"psutil>=6",
+]
+
+[project.scripts]
+heimdall-studio = "heimdall.studio.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+# src/heimdall 은 여러 패키지가 같이 쓰는 namespace 라서 __init__.py 없이 통째로 넣어요
+packages = ["src/heimdall"]

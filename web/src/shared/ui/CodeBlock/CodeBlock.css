@@ -1,0 +1,8 @@
+.code-block {
+	padding: 14px 16px;
+	overflow: auto;
+	border-radius: var(--radius-md);
+	background: var(--color-header);
+	color: var(--color-surface);
+	font: 400 12.5px / 1.6 var(--font-mono);
+}
