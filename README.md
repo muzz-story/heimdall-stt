@@ -4,6 +4,8 @@
 
 [English](#english) · [MIT 라이선스](LICENSE) · [기여하기](CONTRIBUTING.md)
 
+![4단계 전사 · 검수: 클립을 듣고 정답을 고쳐 확정하는 화면](docs/images/4-review.png)
+
 ## 왜 만들었나요
 
 Whisper 같은 공개 모델은 바로 쓸 수 있지만, 내 목소리 · 내 분야 용어 · 회의 녹음에 맞게 고치려면 파인튜닝이 필요해요. 그런데 파인튜닝 방법은 노트북 코드 조각과 블로그 글로 흩어져 있어서, 처음 해 보면 "데이터를 어떻게 모으고 나누지?", "점수가 정말 좋아진 걸까?", "만든 모델은 어떻게 쓰지?" 에서 막히기 쉬워요.
@@ -35,6 +37,19 @@ Heimdall STT 는 그 과정을 처음부터 끝까지 직접 해 보며 배울 �
 | 10 테스트 | 서빙을 띄워 파일 · 마이크로 바로 받아쓰고, 용어 사전 · 화자 분리를 써 봐요 |
 
 그 밖에: 작업 큐 · GPU / CPU 워커, 실험 기록(설정 · 데이터 · 점수 · 만든 사람), 계정 · 역할 · 감사 기록, 선택 기능으로 화면 도우미(Claude · OpenAI · Gemini).
+
+### 화면
+
+| | |
+|---|---|
+| ![1단계 환경 점검](docs/images/1-env.png) | ![2단계 데이터 가져오기](docs/images/2-import.png) |
+| **1 환경 점검** — GPU · VRAM 을 읽고 이 PC 에 맞는 학습 방법을 판정해요 | **2 데이터 가져오기** — 내 녹음 · 서버 폴더 · 공개 데이터셋을 출처와 함께 |
+| ![3단계 전처리](docs/images/3-preprocess.png) | ![6단계 모델 선택](docs/images/6-models.png) |
+| **3 전처리** — 16kHz 변환 · VAD 로 30초 이하 클립, 전후 요약 | **6 모델 선택** — 베이스 후보 · 이 PC 에서 되는지 · 학습 전 점수 |
+| ![설정: 학습 언어](docs/images/settings-language.png) | |
+| **설정** — 학습 언어(약 100개) · 도우미 · 외부 서비스 키 | |
+
+스크린샷의 음성 · 전사는 공개 데이터 [Zeroth Korean](https://huggingface.co/datasets/kresnik/zeroth_korean) (CC BY 4.0) 이에요.
 
 ## 구조
 
@@ -126,6 +141,8 @@ heimdall-serve ~/stt-studio-data/models                                       # 
 
 A GUI tool for **learning speech recognition (STT) by fine-tuning a model yourself**. From collecting data to transcript review, training, scoring, conversion and serving, you follow the whole process of building one model, step by step, in a web studio. Built on Whisper, it can train in about 100 languages; the UI and help are in Korean (see [Languages](#languages)).
 
+![Step 4, transcript review: listen to a clip, fix the text and confirm it](docs/images/4-review.png)
+
 ## Why this project
 
 Open models such as Whisper work out of the box, but fitting one to your voice, your domain terms or your meeting recordings takes fine-tuning. Fine-tuning know-how, though, is scattered across notebook snippets and blog posts, and first-timers tend to get stuck on questions like "how do I collect and split the data?", "did the score really improve?" and "how do I use the model I made?".
@@ -155,6 +172,19 @@ The web studio walks through 10 steps:
 10. **Test** — start the server and transcribe files or the microphone, with a term list (hotwords) and optional speaker diarization.
 
 Also: a job queue with GPU / CPU workers, experiment records (config, data, scores, author), accounts with roles and an audit log, and an optional in-app assistant (Claude, OpenAI, Gemini).
+
+### Screenshots
+
+| | |
+|---|---|
+| ![Step 1, environment check](docs/images/1-env.png) | ![Step 2, import data](docs/images/2-import.png) |
+| **1 Environment** — reads the GPU and VRAM and tells you which training method fits this PC | **2 Import** — your recordings, server folders and public datasets, each with its source |
+| ![Step 3, preprocessing](docs/images/3-preprocess.png) | ![Step 6, model choice](docs/images/6-models.png) |
+| **3 Preprocess** — 16 kHz conversion, VAD clips of 30 s or less, before and after summary | **6 Model choice** — base candidates, whether they fit this PC, score before training |
+| ![Settings: training language](docs/images/settings-language.png) | |
+| **Settings** — training language (about 100), assistant, service keys | |
+
+The audio and transcripts in the screenshots come from the public [Zeroth Korean](https://huggingface.co/datasets/kresnik/zeroth_korean) dataset (CC BY 4.0).
 
 ## Layout
 
