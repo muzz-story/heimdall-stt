@@ -1,5 +1,6 @@
 import { type DragEvent, type ReactElement, useState } from 'react';
 
+import { t } from '@/shared/i18n';
 import { formatClock } from '@/shared/lib/format';
 import { Alert, Button, Card, Field } from '@/shared/ui';
 
@@ -26,7 +27,7 @@ function Downloads({ result, stem }: { result: Transcript; stem: string }): Reac
 		<div className="test-page__downloads">
 			<Button size="sm" onClick={() => download(`${stem}.txt`, toTxt(segments), 'text/plain')}>TXT</Button>
 			<Button size="sm" onClick={() => download(`${stem}.srt`, toSrt(segments), 'application/x-subrip')}>
-				SRT 자막
+				{t('SRT 자막', 'SRT subtitles')}
 			</Button>
 			<Button size="sm" onClick={() => download(`${stem}.json`, JSON.stringify(result, null, 2), 'application/json')}>
 				JSON
@@ -40,13 +41,13 @@ function Result({ result, file }: { result: Transcript; file: string }): ReactEl
 	const names = speakerNames(result.segments);
 	return (
 		<>
-			<ul className="test-page__facts" aria-label="받아쓰기 정보">
+			<ul className="test-page__facts" aria-label={t('받아쓰기 정보', 'Transcription details')}>
 				<li className="mono">{file} · {formatClock(result.duration)}</li>
 				<li className="mono">{result.model}</li>
-				<li>처리 시간 <span className="mono">{result.seconds.toFixed(1)}초</span></li>
-				{result.hotwords.length > 0 && <li>용어 {result.hotwords.length}개 적용</li>}
+				<li>{t('처리 시간', 'Processing time')} <span className="mono">{result.seconds.toFixed(1)}{t('초', ' s')}</span></li>
+				{result.hotwords.length > 0 && <li>{t(`용어 ${result.hotwords.length}개 적용`, `${result.hotwords.length} terms applied`)}</li>}
 			</ul>
-			<ol className="test-page__segments" aria-label="받아쓴 구간">
+			<ol className="test-page__segments" aria-label={t('받아쓴 구간', 'Transcribed segments')}>
 				{result.segments.map((segment) => (
 					<li key={`${segment.start}-${segment.text}`} className="test-page__segment">
 						<span className="mono muted">{formatClock(segment.start)}</span>
@@ -55,7 +56,7 @@ function Result({ result, file }: { result: Transcript; file: string }): ReactEl
 					</li>
 				))}
 			</ol>
-			{result.segments.length === 0 && <p className="muted">말소리를 찾지 못했어요.</p>}
+			{result.segments.length === 0 && <p className="muted">{t('말소리를 찾지 못했어요.', 'No speech found.')}</p>}
 			<Downloads result={result} stem={file.replace(/\.[^.]+$/, '')} />
 		</>
 	);
@@ -75,7 +76,7 @@ function ModelPicker({ models, model, onPick }: ModelPickerProps): ReactElement 
 		return null;
 	}
 	return (
-		<Field label="모델" inline>
+		<Field label={t('모델', 'Model')} inline>
 			<select value={model} onChange={(event) => onPick(event.target.value)}>
 				{models.map(({ name }) => <option key={name} value={name}>{name}</option>)}
 			</select>
@@ -112,9 +113,9 @@ function DropZone({ enabled, onFile }: DropZoneProps): ReactElement
 	return (
 		<>
 			<div className="test-page__drop" onDragOver={(event) => event.preventDefault()} onDrop={drop}>
-				<span className="muted">음성 파일을 여기에 끌어다 놓거나</span>
+				<span className="muted">{t('음성 파일을 여기에 끌어다 놓거나', 'Drop an audio file here, or')}</span>
 				<label className={`test-page__pick${enabled ? '' : ' test-page__pick--off'}`}>
-					파일 선택
+					{t('파일 선택', 'Choose file')}
 					<input
 						type="file"
 						accept="audio/*,video/*"
@@ -124,8 +125,8 @@ function DropZone({ enabled, onFile }: DropZoneProps): ReactElement
 					/>
 				</label>
 				{recorder.recording
-					? <Button variant="danger" onClick={recorder.stop}>녹음 멈추고 받아쓰기</Button>
-					: <Button onClick={recorder.start} disabled={!enabled}>마이크 녹음</Button>}
+					? <Button variant="danger" onClick={recorder.stop}>{t('녹음 멈추고 받아쓰기', 'Stop and transcribe')}</Button>
+					: <Button onClick={recorder.start} disabled={!enabled}>{t('마이크 녹음', 'Record microphone')}</Button>}
 			</div>
 			{recorder.error && <Alert>{recorder.error}</Alert>}
 		</>
@@ -142,11 +143,11 @@ export function QuickTest({ server, diarize }: { server: Server; diarize: boolea
 	const job = useTranscribe(model, diarize && loaded !== false);
 	const ready = state === 'running';
 	return (
-		<Card title="바로 테스트">
-			{!ready && <Alert tone="info">API 서버를 시작하면 받아써 볼 수 있어요.</Alert>}
+		<Card title={t('바로 테스트', 'Quick test')}>
+			{!ready && <Alert tone="info">{t('API 서버를 시작하면 받아써 볼 수 있어요.', 'Start the API server to try transcribing.')}</Alert>}
 			<ModelPicker models={models} model={model} onPick={setPicked} />
 			<DropZone enabled={ready && !job.busy} onFile={job.send} />
-			{job.busy && <p className="muted">{job.file} 받아쓰는 중…</p>}
+			{job.busy && <p className="muted">{t(`${job.file} 받아쓰는 중…`, `Transcribing ${job.file}…`)}</p>}
 			{job.error && <Alert>{job.error}</Alert>}
 			{job.result && <Result result={job.result} file={job.file} />}
 		</Card>

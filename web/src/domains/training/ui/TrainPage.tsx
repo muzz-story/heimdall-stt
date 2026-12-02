@@ -3,6 +3,7 @@ import './TrainPage.css';
 import { type ReactElement, useEffect, useState } from 'react';
 
 import type { Env } from '@/domains/environment';
+import { t } from '@/shared/i18n';
 import { errorText } from '@/shared/api/http';
 import { Alert, Button, Card, Field, jobStatusLabel, PageHeader } from '@/shared/ui';
 
@@ -20,7 +21,7 @@ import { TrainNotes } from './TrainNotes';
 function JobPicker({ jobs, chosen }: { jobs: Job[]; chosen: number | null }): ReactElement
 {
 	return (
-		<Field label="학습 작업" inline>
+		<Field label={t('학습 작업', 'Training job')} inline>
 			<select value={chosen ?? ''} onChange={(e) => window.location.assign(`#/train/${e.target.value}`)}>
 				{jobs.map((item) => (
 					<option key={item.id} value={item.id}>
@@ -46,12 +47,15 @@ function ExperimentChips({ experiment, job }: ExperimentChipsProps): ReactElemen
 	}
 	const { config } = experiment;
 	return (
-		<ul className="train-page__chips" aria-label="실험 설정">
-			<li>베이스 <b className="mono">{config.base_model}</b> · {config.method}</li>
-			<li>학습셋 <b className="mono">{experiment.dataset}</b></li>
-			<li>평가셋 <b className="mono">{experiment.evalset}</b> (분리됨)</li>
-			<li>배치 {config.batch_size} × 누적 {config.grad_accum} · 시드 {String(job.input.seed)}</li>
-			{job.created_by && <li>시작 <b>{job.created_by}</b></li>}
+		<ul className="train-page__chips" aria-label={t('실험 설정', 'Experiment settings')}>
+			<li>{t('베이스', 'Base')} <b className="mono">{config.base_model}</b> · {config.method}</li>
+			<li>{t('학습셋', 'Training set')} <b className="mono">{experiment.dataset}</b></li>
+			<li>{t('평가셋', 'Eval set')} <b className="mono">{experiment.evalset}</b> {t('(분리됨)', '(kept apart)')}</li>
+			<li>
+				{t('배치', 'Batch')} {config.batch_size} × {t('누적', 'accum')} {config.grad_accum} · {t('시드', 'seed')}{' '}
+				{String(job.input.seed)}
+			</li>
+			{job.created_by && <li>{t('시작', 'Started by')} <b>{job.created_by}</b></li>}
 		</ul>
 	);
 }
@@ -77,8 +81,11 @@ function ResumeBar({ job }: { job: Job }): ReactElement
 	return (
 		<Alert tone="info">
 			<span className="train-page__resume">
-				체크포인트는 에폭이 끝날 때마다 남아요. 이어서 하면 마지막 체크포인트부터 다시 돌고, 없으면 처음부터예요.
-				<Button size="sm" onClick={resume}>이어서 학습</Button>
+				{t(
+					'체크포인트는 에폭이 끝날 때마다 남아요. 이어서 하면 마지막 체크포인트부터 다시 돌고, 없으면 처음부터예요.',
+					'A checkpoint is kept after every epoch. Resuming starts from the last checkpoint, or from scratch if there is none.',
+				)}
+				<Button size="sm" onClick={resume}>{t('이어서 학습', 'Resume training')}</Button>
 			</span>
 			{error && <span className="train-page__resume-error">{error}</span>}
 		</Alert>
@@ -104,7 +111,7 @@ function JobView({ job, jobs, rows, env }: JobViewProps): ReactElement
 			{stopped && !retry && <ResumeBar job={job} />}
 			{retry && (
 				<Alert tone="info">
-					이 학습 다음에 같은 실험 · 시드로 다시 한 학습이 있어요:{' '}
+					{t('이 학습 다음에 같은 실험 · 시드로 다시 한 학습이 있어요:', 'This run was retried later with the same experiment and seed:')}{' '}
 					<a href={`#/train/${retry.id}`}>{jobLabel(retry)}</a>
 				</Alert>
 			)}
@@ -118,8 +125,8 @@ function HeaderActions({ jobs, chosen }: { jobs: Job[]; chosen: number | null })
 	return (
 		<span className="train-page__actions">
 			{jobs.length > 0 && <JobPicker jobs={jobs} chosen={chosen} />}
-			<a className="button button--secondary" href="#/train/cloud">클라우드 학습</a>
-			<a className="button button--primary" href="#/train/new">새 실험</a>
+			<a className="button button--secondary" href="#/train/cloud">{t('클라우드 학습', 'Cloud training')}</a>
+			<a className="button button--primary" href="#/train/new">{t('새 실험', 'New experiment')}</a>
 		</span>
 	);
 }
@@ -135,15 +142,21 @@ export function TrainPage({ jobId, env }: { jobId: number | null; env: Env | nul
 	useEffect(reload, [reload, jobId, status]);
 	return (
 		<div className="train-page">
-			<PageHeader step={7} title="학습" aside={<HeaderActions jobs={jobs} chosen={chosen} />}>
-				학습이 어디까지 왔는지, 언제 끝나는지, 잘 배우고 있는지 봐요. 창을 닫아도 학습은 계속 돌아요.
+			<PageHeader step={7} title={t('학습', 'Train')} aside={<HeaderActions jobs={jobs} chosen={chosen} />}>
+				{t(
+					'학습이 어디까지 왔는지, 언제 끝나는지, 잘 배우고 있는지 봐요. 창을 닫아도 학습은 계속 돌아요.',
+					'See how far training has come, when it ends and whether it is learning well. Training keeps running when you close the window.',
+				)}
 			</PageHeader>
 			{job
 				? <JobView key={job.id} job={job} jobs={jobs} rows={rows} env={env} />
 				: (
 					<Card>
 						<p className="muted">
-							아직 학습 작업이 없어요. <a href="#/train/new">새 실험</a>을 만들면 학습을 줄 세워요.
+							{t(
+								<>아직 학습 작업이 없어요. <a href="#/train/new">새 실험</a>을 만들면 학습을 줄 세워요.</>,
+								<>No training jobs yet. Create a <a href="#/train/new">new experiment</a> to queue one.</>,
+							)}
 						</p>
 					</Card>
 				)}

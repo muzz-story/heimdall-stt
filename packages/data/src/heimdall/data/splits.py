@@ -18,6 +18,7 @@ import soundfile as sf
 
 from heimdall.core.config import data_path
 from heimdall.core.data import SAMPLE_RATE
+from heimdall.core.i18n import t
 from heimdall.data.ingest import decode
 from heimdall.data.records import (
 	DONE,
@@ -63,8 +64,12 @@ def pick_speakers(
 			dev_seconds += seconds[speaker]
 	if not test or not dev or len(test) + len(dev) == len(speakers):
 		raise ValueError(
-			f'화자가 {len(speakers)}명이라 test · dev · 학습으로 나눌 수 없어요. '
-			'화자(녹음)를 더 모으거나 비율을 줄여 주세요'
+			t(
+				f'화자가 {len(speakers)}명이라 test · dev · 학습으로 나눌 수 없어요. '
+				'화자(녹음)를 더 모으거나 비율을 줄여 주세요',
+				f"With {len(speakers)} speakers it can't be split into test, dev and training. "
+				'Collect more speakers (recordings) or lower the ratio',
+			)
 		)
 	return test, dev
 
@@ -228,7 +233,12 @@ def _plan(
 	sources = load_sources()
 	own_general = [source for source in general if sources[source].kind == 'own']
 	if own_general:
-		raise ValueError(f'일반 체크셋은 직접 녹음이 아닌 출처로 만들어요: {own_general}')
+		raise ValueError(
+			t(
+				f'일반 체크셋은 직접 녹음이 아닌 출처로 만들어요: {own_general}',
+				f'The general check set uses sources that are not own recordings: {own_general}',
+			)
+		)
 	everything = all_records()
 	records = [r for r in everything if r.status in DONE]
 	long_audio = _long_audio(everything, sources, longform_minutes)

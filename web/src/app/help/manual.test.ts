@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { manualFor, MANUALS } from './manual';
+import { MANUALS_EN } from './manual.en';
 
 describe('manualFor', () =>
 {
@@ -17,6 +18,16 @@ describe('manualFor', () =>
 		{
 			expect(manual.summary.length).toBeGreaterThan(0);
 			expect(manual.steps.length).toBeGreaterThan(0);
+		}
+	});
+
+	it('keeps the English manual in step with the Korean one', () =>
+	{
+		for (const [key, manual] of Object.entries(MANUALS))
+		{
+			const english = MANUALS_EN[key as keyof typeof MANUALS];
+			expect([english.steps.length, english.tips.length, english.cautions?.length])
+				.toEqual([manual.steps.length, manual.tips.length, manual.cautions?.length]);
 		}
 	});
 });

@@ -1,5 +1,7 @@
 // 7-1 클라우드 학습 패키지 규칙이에요. 화면 · API 와 상관없는 계산만 둬요.
 
+import { t } from '@/shared/i18n';
+
 import type { Job } from './types';
 
 /** 묶기 전 미리보기예요 (GET /api/experiments/{id}/cloud-pack). */
@@ -39,7 +41,7 @@ export function resultJobs(jobs: readonly Job[], experiment: number): Job[]
 export function droppedText(dropped: Record<string, number>): string
 {
 	return Object.entries(dropped)
-		.map(([source, count]) => `${source} ${count.toLocaleString('ko-KR')}클립`)
+		.map(([source, count]) => `${source} ${t(`${count.toLocaleString()}클립`, `${count.toLocaleString()} clips`)}`)
 		.join(' · ');
 }
 

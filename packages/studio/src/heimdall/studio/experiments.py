@@ -14,6 +14,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
 from heimdall.core.config import TrainConfig, data_path
+from heimdall.core.i18n import t
 from heimdall.studio.db import ACTOR, connect
 from heimdall.studio.settings import studio_language
 
@@ -126,15 +127,19 @@ def _config(request: ExperimentInput) -> TrainConfig:
 	# 재현할 수 없는 실험은 기록할 가치가 없어서, 버전 파일이 없으면 만들지 않아요
 	for path in (config.train_manifest, config.dev_manifest, config.rulebook):
 		if not data_path(path).exists():
-			raise FileNotFoundError(f'{path} 가 없어요')
+			raise FileNotFoundError(t(f'{path} 가 없어요', f'{path} is missing'))
 	# 데이터셋은 만들 때 고른 평가셋의 화자만 빼요.
 	# 다른 평가셋과 짝지으면 그 평가셋의 test 화자가 학습에 섞일 수 있어요
 	info = data_path(f'datasets/{request.dataset}/info.json')
 	made_for = json.loads(info.read_text(encoding='utf-8')).get('evalset') if info.exists() else ''
 	if made_for != request.evalset:
 		raise ValueError(
-			f'데이터셋 {request.dataset} 은 평가셋 {made_for} 에 맞춰 만들었어요.'
-			f' {request.evalset} 와 같이 쓰면 평가 화자가 학습에 섞일 수 있어요'
+			t(
+				f'데이터셋 {request.dataset} 은 평가셋 {made_for} 에 맞춰 만들었어요.'
+				f' {request.evalset} 와 같이 쓰면 평가 화자가 학습에 섞일 수 있어요',
+				f'Dataset {request.dataset} was made for eval set {made_for}.'
+				f' Using it with {request.evalset} could leak eval speakers into training',
+			)
 		)
 	return config
 
@@ -170,7 +175,12 @@ def create_experiment(request: ExperimentInput) -> dict:
 				'SELECT config FROM experiment WHERE id = %s', (request.parent,)
 			).fetchone()
 			if parent is None:
-				raise LookupError(f'부모 실험 {request.parent} 이 없어요')
+				raise LookupError(
+					t(
+						f'부모 실험 {request.parent} 이 없어요',
+						f'No parent experiment {request.parent}',
+					)
+				)
 			changes = diff(parent['config'], config)
 		row = conn.execute(
 			'INSERT INTO experiment'

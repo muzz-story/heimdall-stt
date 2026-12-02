@@ -1,28 +1,33 @@
 import { type ReactElement, useCallback, useEffect, useState } from 'react';
 
 import { errorText } from '@/shared/api/http';
+import { t } from '@/shared/i18n';
 import { Alert, Button, Card, Field } from '@/shared/ui';
 
 import { fetchReset, resetAll } from '../api/settingsApi';
 import type { ResetPreview } from '../model/types';
 
-const CONFIRM = '초기화';
+// API 는 두 낱말 모두 받아요
+const CONFIRM = t('초기화', 'reset');
 
 const TABLE_LABELS: Record<string, string> = {
-	source: '출처',
-	audio_file: '원본 녹음',
-	clip: '클립',
-	clip_edit: '전사 고친 이력',
-	experiment: '실험',
-	run: '학습 run',
-	model_version: '모델 버전',
-	job: '작업',
-	score: '점수',
-	eval_clip: '클립별 채점',
-	audit_log: '감사 기록',
+	source: t('출처', 'sources'),
+	audio_file: t('원본 녹음', 'original recordings'),
+	clip: t('클립', 'clips'),
+	clip_edit: t('전사 고친 이력', 'transcript edits'),
+	experiment: t('실험', 'experiments'),
+	run: t('학습 run', 'training runs'),
+	model_version: t('모델 버전', 'model versions'),
+	job: t('작업', 'jobs'),
+	score: t('점수', 'scores'),
+	eval_clip: t('클립별 채점', 'per-clip scores'),
+	audit_log: t('감사 기록', 'audit log'),
 };
 
-const KEPT = '계정 · 로그인, 도우미 설정, 외부 서비스 키 · 로그인 토큰 · 인증서, 전사 규칙서, 용어 사전';
+const KEPT = t(
+	'계정 · 로그인, 도우미 설정, 외부 서비스 키 · 로그인 토큰 · 인증서, 전사 규칙서, 용어 사전',
+	'accounts and sign-in, assistant settings, service keys, sign-in tokens and certificates, transcription rulebooks, term lists',
+);
 
 function rowsText(rows: Record<string, number>): string
 {
@@ -37,15 +42,17 @@ function ResetSummary({ preview }: { preview: ResetPreview | null }): ReactEleme
 	return (
 		<dl className="settings-page__compare">
 			<div>
-				<dt>지워져요</dt>
+				<dt>{t('지워져요', 'Erased')}</dt>
 				<dd>
-					{preview ? rowsText(preview.rows) : '읽는 중'}
+					{preview ? rowsText(preview.rows) : t('읽는 중', 'Reading')}
 					<br />
-					데이터 폴더: <span className="mono">{preview?.folders.join(', ') || '없음'}</span> · 로그 파일은 비워요
+					{t('데이터 폴더', 'Data folders')}:{' '}
+					<span className="mono">{preview?.folders.join(', ') || t('없음', 'none')}</span>
+					{t(' · 로그 파일은 비워요', ' · log files are emptied')}
 				</dd>
 			</div>
 			<div>
-				<dt>남아요</dt>
+				<dt>{t('남아요', 'Kept')}</dt>
 				<dd>{KEPT}</dd>
 			</div>
 		</dl>
@@ -72,7 +79,11 @@ export function ResetCard(): ReactElement
 		resetAll(confirm)
 			.then((result) =>
 			{
-				setDone(`지웠어요: ${rowsText(result.rows)} · 폴더 ${result.folders.join(', ') || '없음'}`);
+				const folders = result.folders.join(', ') || t('없음', 'none');
+				setDone(t(
+					`지웠어요: ${rowsText(result.rows)} · 폴더 ${folders}`,
+					`Erased: ${rowsText(result.rows)} · folders ${folders}`,
+				));
 				setConfirm('');
 				reload();
 			})
@@ -80,13 +91,13 @@ export function ResetCard(): ReactElement
 			.finally(() => setBusy(false));
 	};
 	return (
-		<Card title="처음부터 다시">
+		<Card title={t('처음부터 다시', 'Start over')}>
 			<ResetSummary preview={preview} />
 			{preview?.blocked && <Alert tone="info">{preview.blocked}</Alert>}
 			{error && <Alert>{error}</Alert>}
 			{done && <Alert tone="info">{done}</Alert>}
 			<div className="settings-page__form">
-				<Field label={`확인: "${CONFIRM}" 라고 적어요`}>
+				<Field label={t(`확인: "${CONFIRM}" 라고 적어요`, `Confirm: type "${CONFIRM}"`)}>
 					<input autoComplete="off" value={confirm} onChange={(event) => setConfirm(event.target.value)} />
 				</Field>
 				<Button
@@ -94,11 +105,13 @@ export function ResetCard(): ReactElement
 					disabled={busy || confirm.trim() !== CONFIRM || Boolean(preview?.blocked)}
 					onClick={run}
 				>
-					{busy ? '지우는 중' : '모두 지우기'}
+					{busy ? t('지우는 중', 'Erasing') : t('모두 지우기', 'Erase everything')}
 				</Button>
 			</div>
 			{/* 도움말을 Field 안에 두면 칸이 길어져 버튼이 입력칸과 어긋나요 */}
-			<p className="muted settings-page__warning">되돌릴 수 없어요. 원본 녹음 파일도 지워져요.</p>
+			<p className="muted settings-page__warning">
+				{t('되돌릴 수 없어요. 원본 녹음 파일도 지워져요.', 'This can\'t be undone. Original recordings are erased too.')}
+			</p>
 		</Card>
 	);
 }

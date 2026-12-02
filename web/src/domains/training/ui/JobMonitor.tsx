@@ -3,6 +3,7 @@ import './JobMonitor.css';
 import type { ReactElement } from 'react';
 
 import type { Env } from '@/domains/environment';
+import { t } from '@/shared/i18n';
 import { formatEta } from '@/shared/lib/format';
 import { Alert, Badge, Button, Card, JobStatusBadge, ProgressBar } from '@/shared/ui';
 
@@ -28,12 +29,12 @@ function StepText({ job }: { job: Job }): ReactElement
 	const progress = job.progress;
 	if (!progress)
 	{
-		return <span className="muted">{job.status === 'queued' ? 'GPU 가 비면 시작해요' : '준비 중'}</span>;
+		return <span className="muted">{job.status === 'queued' ? t('GPU 가 비면 시작해요', 'Starts when the GPU is free') : t('준비 중', 'Preparing')}</span>;
 	}
 	return (
 		<span className="job-monitor__steps mono">
-			{stepsDone(job).toLocaleString()} / {progress.of.toLocaleString()} 스텝
-			{progress.epoch !== undefined && ` · 에폭 ${progress.epoch.toFixed(2)}`}
+			{stepsDone(job).toLocaleString()} / {progress.of.toLocaleString()} {t('스텝', 'steps')}
+			{progress.epoch !== undefined && ` · ${t('에폭', 'epoch')} ${progress.epoch.toFixed(2)}`}
 		</span>
 	);
 }
@@ -46,7 +47,7 @@ function NowLine({ job, lines }: { job: Job; lines: string[] }): ReactElement | 
 	{
 		return null;
 	}
-	return <p className="job-monitor__now"><strong>지금</strong> <span className="mono">{now}</span></p>;
+	return <p className="job-monitor__now"><strong>{t('지금', 'Now')}</strong> <span className="mono">{now}</span></p>;
 }
 
 interface JobMonitorProps
@@ -62,7 +63,7 @@ interface JobMonitorProps
 export function JobMonitor({ job, rows, env, experiment, activity }: JobMonitorProps): ReactElement
 {
 	const of = job.progress?.of ?? rows.at(-1)?.of ?? 0;
-	const title = experiment ? `${experiment.config.base_model} · ${experiment.config.method}` : '학습';
+	const title = experiment ? `${experiment.config.base_model} · ${experiment.config.method}` : t('학습', 'Training');
 	const aside = (
 		<>
 			<StepText job={job} />
@@ -71,13 +72,13 @@ export function JobMonitor({ job, rows, env, experiment, activity }: JobMonitorP
 			)}
 			<JobStatusBadge status={job.status} />
 			{isActive(job.status) && (
-				<Button variant="danger" size="sm" onClick={() => void cancelJob(job.id)}>중지</Button>
+				<Button variant="danger" size="sm" onClick={() => void cancelJob(job.id)}>{t('중지', 'Stop')}</Button>
 			)}
 		</>
 	);
 	return (
 		<Card className="job-monitor" title={<span className="mono">{title}</span>} aside={aside}>
-			<ProgressBar value={stepsDone(job)} max={of} label="학습 스텝" />
+			<ProgressBar value={stepsDone(job)} max={of} label={t('학습 스텝', 'Training steps')} />
 			<NowLine job={job} lines={activity.lines} />
 			{job.error && <Alert>{job.error}</Alert>}
 			<div className="job-monitor__body">

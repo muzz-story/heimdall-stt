@@ -1,6 +1,7 @@
 import { type FormEvent, type ReactElement, useCallback, useEffect, useState } from 'react';
 
 import { errorText } from '@/shared/api/http';
+import { locale, t } from '@/shared/i18n';
 import { Alert, Button, Card, DataTable, Field } from '@/shared/ui';
 
 import { addUser, deleteUser, fetchUsers, resetPassword, setRole } from '../api/authApi';
@@ -10,7 +11,7 @@ import { ROLE_LABELS } from './AccountCards';
 
 function when(at: string | null): string
 {
-	return at ? new Date(at).toLocaleString('ko-KR', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+	return at ? new Date(at).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' }) : '-';
 }
 
 interface RowProps
@@ -35,10 +36,10 @@ function UserLine({ row, me, run }: RowProps): ReactElement
 	};
 	return (
 		<tr>
-			<td className="mono">{row.name}{me && <span className="muted"> (나)</span>}</td>
+			<td className="mono">{row.name}{me && <span className="muted"> {t('(나)', '(me)')}</span>}</td>
 			<td>
 				<select
-					aria-label={`${row.name} 역할`}
+					aria-label={t(`${row.name} 역할`, `${row.name} role`)}
 					value={row.role}
 					onChange={(event) => run(setRole(row.id, event.target.value as Role))}
 				>
@@ -49,25 +50,25 @@ function UserLine({ row, me, run }: RowProps): ReactElement
 			<td className="data-table__num">{when(row.last_login)}</td>
 			<td className="users-card__actions">
 				{password === null
-					? <Button size="sm" onClick={() => setPassword('')}>새 비밀번호</Button>
+					? <Button size="sm" onClick={() => setPassword('')}>{t('새 비밀번호', 'New password')}</Button>
 					: (
 						<>
 							<input
 								type="password"
-								aria-label={`${row.name} 새 비밀번호`}
-								placeholder="새 비밀번호 (10~200자)"
+								aria-label={t(`${row.name} 새 비밀번호`, `${row.name} new password`)}
+								placeholder={t('새 비밀번호 (10~200자)', 'New password (10–200 characters)')}
 								autoComplete="new-password"
 								value={password}
 								onChange={(event) => setPassword(event.target.value)}
 							/>
 							<Button size="sm" variant="primary" disabled={!validPassword(password)} onClick={reset}>
-								저장
+								{t('저장', 'Save')}
 							</Button>
 						</>
 					)}
 				{!me && (
 					<Button size="sm" variant="danger" onClick={() => (sure ? run(deleteUser(row.id)) : setSure(true))}>
-						{sure ? '정말 지워요' : '지우기'}
+						{sure ? t('정말 지워요', 'Really delete') : t('지우기', 'Delete')}
 					</Button>
 				)}
 			</td>
@@ -96,19 +97,34 @@ function AddUserForm({ run }: { run: (work: Promise<unknown>) => void }): ReactE
 			<dl className="settings-page__compare">
 				<div>
 					<dt>{ROLE_LABELS.admin}</dt>
-					<dd>모든 단계에 더해 계정 · 외부 서비스 키 · 도우미 설정 · 서버 폴더 가져오기까지 해요.</dd>
+					<dd>
+						{t(
+							'모든 단계에 더해 계정 · 외부 서비스 키 · 도우미 설정 · 서버 폴더 가져오기까지 해요.',
+							'Every step, plus accounts, service keys, assistant settings and server folder import.',
+						)}
+					</dd>
 				</div>
 				<div>
 					<dt>{ROLE_LABELS.member}</dt>
-					<dd>데이터 · 전사 · 학습 · 평가 · 서빙 단계를 해요. 가져오기는 올린 파일만 써요.</dd>
+					<dd>
+						{t(
+							'데이터 · 전사 · 학습 · 평가 · 서빙 단계를 해요. 가져오기는 올린 파일만 써요.',
+							'The data, transcription, training, evaluation and serving steps. Imports use uploaded files only.',
+						)}
+					</dd>
 				</div>
 				<div>
-					<dt>처음 비밀번호</dt>
-					<dd>만든 사람이 직접 전하고, 받은 사람이 "내 계정" 에서 바꿔요.</dd>
+					<dt>{t('처음 비밀번호', 'First password')}</dt>
+					<dd>
+						{t(
+							'만든 사람이 직접 전하고, 받은 사람이 "내 계정" 에서 바꿔요.',
+							'The creator hands it over, and the new user changes it under "My account".',
+						)}
+					</dd>
 				</div>
 			</dl>
 			<form className="login-page__form" onSubmit={submit}>
-				<Field label="아이디" hint={nameHint(name)}>
+				<Field label={t('아이디', 'User name')} hint={nameHint(name)}>
 					<input
 						autoComplete="off"
 						spellCheck={false}
@@ -116,7 +132,7 @@ function AddUserForm({ run }: { run: (work: Promise<unknown>) => void }): ReactE
 						onChange={(event) => setName(event.target.value.trim().toLowerCase())}
 					/>
 				</Field>
-				<Field label="처음 비밀번호" hint={passwordHint(password)}>
+				<Field label={t('처음 비밀번호', 'First password')} hint={passwordHint(password)}>
 					<input
 						type="password"
 						autoComplete="new-password"
@@ -124,7 +140,7 @@ function AddUserForm({ run }: { run: (work: Promise<unknown>) => void }): ReactE
 						onChange={(event) => setPassword(event.target.value)}
 					/>
 				</Field>
-				<Field label="역할">
+				<Field label={t('역할', 'Role')}>
 					<select
 						value={role}
 						onChange={(event) => setRoleValue(event.target.value as Role)}
@@ -134,7 +150,7 @@ function AddUserForm({ run }: { run: (work: Promise<unknown>) => void }): ReactE
 					</select>
 				</Field>
 				<Button variant="primary" type="submit" disabled={!ready}>
-					계정 만들기
+					{t('계정 만들기', 'Create account')}
 				</Button>
 			</form>
 		</div>
@@ -157,14 +173,17 @@ export function UsersCard({ myId }: { myId: number | null }): ReactElement
 		work.then(reload).catch((reason: unknown) => setError(errorText(reason)));
 	};
 	return (
-		<Card title="사용자" aside={<span className="muted">{rows.length}명</span>}>
-			<DataTable label="사용자 목록">
+		<Card
+			title={t('사용자', 'Users')}
+			aside={<span className="muted">{t(`${rows.length}명`, `${rows.length} people`)}</span>}
+		>
+			<DataTable label={t('사용자 목록', 'User list')}>
 				<thead>
 					<tr>
-						<th>아이디</th>
-						<th>역할</th>
-						<th className="data-table__num">마지막 로그인</th>
-						<th>관리</th>
+						<th>{t('아이디', 'Name')}</th>
+						<th>{t('역할', 'Role')}</th>
+						<th className="data-table__num">{t('마지막 로그인', 'Last sign-in')}</th>
+						<th>{t('관리', 'Manage')}</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -174,7 +193,7 @@ export function UsersCard({ myId }: { myId: number | null }): ReactElement
 				</tbody>
 			</DataTable>
 			{error && <Alert>{error}</Alert>}
-			<h3 className="settings-page__subhead">새 계정</h3>
+			<h3 className="settings-page__subhead">{t('새 계정', 'New account')}</h3>
 			<AddUserForm run={run} />
 		</Card>
 	);

@@ -2,6 +2,7 @@ import './EvalJobs.css';
 
 import { type ReactElement, useState } from 'react';
 
+import { t } from '@/shared/i18n';
 import { useJobLog } from '@/shared/api/jobLog';
 import { Button, Card, JobStatusBadge, LogBox, ProgressBar } from '@/shared/ui';
 
@@ -18,12 +19,12 @@ function Running({ job }: { job: EvalJob }): ReactElement
 		<div className="eval-jobs__live">
 			{job.progress && (
 				<span className="eval-jobs__progress">
-					<ProgressBar value={job.progress.step} max={job.progress.of} label="채점 진행" />
+					<ProgressBar value={job.progress.step} max={job.progress.of} label={t('채점 진행', 'Scoring progress')} />
 					<span className="muted">{jobProgressText(job.progress)}</span>
 				</span>
 			)}
 			<p className="eval-jobs__now">
-				<strong>지금</strong> <span className="mono">{now ?? '시작하는 중'}</span>
+				<strong>{t('지금', 'Now')}</strong> <span className="mono">{now ?? t('시작하는 중', 'starting')}</span>
 			</p>
 		</div>
 	);
@@ -60,11 +61,11 @@ function JobRow({ job, name, run }: RowProps): ReactElement
 				<JobStatusBadge status={job.status} />
 				<span>{name}</span>
 				<span className="eval-jobs__actions">
-					{retry && <Button size="sm" onClick={() => run(() => retryJob(job.id))}>다시 하기</Button>}
-					<Button size="sm" onClick={() => setOpen(!open)}>{open ? '로그 닫기' : '로그 보기'}</Button>
+					{retry && <Button size="sm" onClick={() => run(() => retryJob(job.id))}>{t('다시 하기', 'Retry')}</Button>}
+					<Button size="sm" onClick={() => setOpen(!open)}>{open ? t('로그 닫기', 'Hide log') : t('로그 보기', 'View log')}</Button>
 				</span>
 			</div>
-			{job.status === 'queued' && <p className="muted">앞 작업이 끝나 GPU 가 비면 시작해요</p>}
+			{job.status === 'queued' && <p className="muted">{t('앞 작업이 끝나 GPU 가 비면 시작해요', 'Starts when earlier jobs finish and the GPU is free')}</p>}
 			{job.status === 'running' && <Running job={job} />}
 			{job.error && <p className="eval-jobs__error">{errorLine(job.error)}</p>}
 			{open && <JobLogPanel job={job} />}
@@ -86,10 +87,10 @@ export function EvalJobs({ data, experiment }: EvalJobsProps): ReactElement | nu
 	{
 		return null;
 	}
-	const live = jobs.some(isActiveJob) ? ' · 도는 동안 몇 초마다 다시 읽어요' : '';
-	const aside = <span className="muted">최근 {jobs.length}개{live}</span>;
+	const live = jobs.some(isActiveJob) ? t(' · 도는 동안 몇 초마다 다시 읽어요', ' · re-read every few seconds while running') : '';
+	const aside = <span className="muted">{t(`최근 ${jobs.length}개`, `latest ${jobs.length}`)}{live}</span>;
 	return (
-		<Card title="채점 작업" aside={aside}>
+		<Card title={t('채점 작업', 'Scoring jobs')} aside={aside}>
 			<ul className="eval-jobs">
 				{jobs.map((job) => (
 					<JobRow

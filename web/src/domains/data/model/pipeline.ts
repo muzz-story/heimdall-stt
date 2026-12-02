@@ -1,5 +1,7 @@
 // 전처리(3단계) · 평가셋(5단계) 모양과 규칙이에요. 이름은 API 응답 그대로 써요.
 
+import { t } from '@/shared/i18n';
+
 /** 표시(말 없음 · 잡음 · 겹침)가 붙은 클립이에요. */
 export interface FlaggedClip
 {
@@ -29,9 +31,9 @@ export interface PreprocessSummary
 }
 
 export const FLAG_LABELS: Record<string, string> = {
-	silence: '말 없음',
-	noise: '잡음 심함',
-	overlap: '말 겹침',
+	silence: t('말 없음', 'No speech'),
+	noise: t('잡음 심함', 'Heavy noise'),
+	overlap: t('말 겹침', 'Overlapping speech'),
 };
 
 export interface PipelineStep
@@ -45,15 +47,30 @@ export function pipelineSteps(summary: PreprocessSummary): PipelineStep[]
 {
 	const s = summary.settings;
 	return [
-		{ title: '형식 맞추기', desc: `모든 형식을 ${s.sample_rate / 1000}kHz · 모노 wav 로 바꿔요 (스테레오는 합쳐요)` },
 		{
-			title: '말소리 찾기 (VAD)',
-			desc: `${s.min_silence_ms / 1000}초 넘게 조용하면 끊고, 앞뒤로 ${s.pad_ms / 1000}초씩 여유를 남겨요`,
+			title: t('형식 맞추기', 'Normalize format'),
+			desc: t(
+				`모든 형식을 ${s.sample_rate / 1000}kHz · 모노 wav 로 바꿔요 (스테레오는 합쳐요)`,
+				`Every format becomes ${s.sample_rate / 1000} kHz mono wav (stereo is mixed down)`,
+			),
 		},
-		{ title: `${s.max_clip_seconds}초 이하로 자르기`, desc: 'Whisper 가 한 번에 듣는 길이에 맞춰 클립으로 나눠요' },
 		{
-			title: '말 없음 클립',
-			desc: `${s.silence_seconds[0]}~${s.silence_seconds[1]}초 쉼으로 빈 정답 클립을 조금 만들어 환각을 줄여요`,
+			title: t('말소리 찾기 (VAD)', 'Find speech (VAD)'),
+			desc: t(
+				`${s.min_silence_ms / 1000}초 넘게 조용하면 끊고, 앞뒤로 ${s.pad_ms / 1000}초씩 여유를 남겨요`,
+				`Cuts at silences over ${s.min_silence_ms / 1000} s and keeps ${s.pad_ms / 1000} s of margin on each side`,
+			),
+		},
+		{
+			title: t(`${s.max_clip_seconds}초 이하로 자르기`, `Cut to ${s.max_clip_seconds} s or less`),
+			desc: t('Whisper 가 한 번에 듣는 길이에 맞춰 클립으로 나눠요', 'Splits into clips that fit what Whisper hears at once'),
+		},
+		{
+			title: t('말 없음 클립', 'No-speech clips'),
+			desc: t(
+				`${s.silence_seconds[0]}~${s.silence_seconds[1]}초 쉼으로 빈 정답 클립을 조금 만들어 환각을 줄여요`,
+				`A few empty-label clips from ${s.silence_seconds[0]}–${s.silence_seconds[1]} s pauses reduce hallucination`,
+			),
 		},
 	];
 }
@@ -107,7 +124,7 @@ export function coverage(preview: EvalsetPreview): { env: string; dev: number; t
 {
 	const envs = new Set([...Object.keys(preview.dev.envs), ...Object.keys(preview.test.envs)]);
 	return [...envs].sort().map((env) => ({
-		env: env || '(표시 없음)',
+		env: env || t('(표시 없음)', '(none)'),
 		dev: preview.dev.envs[env] ?? 0,
 		test: preview.test.envs[env] ?? 0,
 	}));

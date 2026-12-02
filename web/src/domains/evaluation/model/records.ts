@@ -1,5 +1,7 @@
 // 실험 기록 표의 규칙이에요: 바꾼 것 문구, dev · 일반 점수, 부모 실험과 비교한 판정.
 
+import { t } from '@/shared/i18n';
+
 import { compare, type Measure, pair, seedModels } from './scores';
 import type { CheckTone } from './trust';
 import type { Change, Experiment, ModelVersion, Score } from './types';
@@ -23,7 +25,7 @@ function showValue(value: unknown): string
 {
 	if (value === null || value === undefined)
 	{
-		return '없음';
+		return t('없음', 'none');
 	}
 	return typeof value === 'object' ? JSON.stringify(value) : String(value);
 }
@@ -39,11 +41,11 @@ export function changeText(experiment: Experiment): string
 {
 	if (experiment.parent === null)
 	{
-		return '처음 실험';
+		return t('처음 실험', 'First experiment');
 	}
 	if (experiment.changes.length === 0)
 	{
-		return '바꾼 것 없음 (같은 설정 다시 실행)';
+		return t('바꾼 것 없음 (같은 설정 다시 실행)', 'No changes (same settings run again)');
 	}
 	return experiment.changes.map(changeLine).join(' · ');
 }
@@ -62,25 +64,29 @@ function verdict({ experiment, dev, parent, best }: VerdictInput): RecordRow['ve
 {
 	if (experiment.changes.length > 1)
 	{
-		return { label: `바꾼 것 ${experiment.changes.length}개`, tone: 'warning' };
+		return { label: t(`바꾼 것 ${experiment.changes.length}개`, `${experiment.changes.length} changes`), tone: 'warning' };
 	}
 	if (!dev)
 	{
-		return { label: '채점 전', tone: 'neutral' };
+		return { label: t('채점 전', 'Not scored'), tone: 'neutral' };
 	}
 	if (best)
 	{
-		return { label: '현재 최고', tone: 'success' };
+		return { label: t('현재 최고', 'Current best'), tone: 'success' };
 	}
 	if (!parent)
 	{
-		return { label: '기준선', tone: 'neutral' };
+		return { label: t('기준선', 'Baseline'), tone: 'neutral' };
 	}
 	if (!parent.dev || parent.experiment.evalset !== experiment.evalset)
 	{
-		return { label: '비교 불가', tone: 'neutral' };
+		return { label: t('비교 불가', 'Not comparable'), tone: 'neutral' };
 	}
-	const labels = { better: ['개선', 'success'], worse: ['나빠짐', 'warning'], same: ['비슷함', 'neutral'] } as const;
+	const labels = {
+		better: [t('개선', 'Better'), 'success'],
+		worse: [t('나빠짐', 'Worse'), 'warning'],
+		same: [t('비슷함', 'Similar'), 'neutral'],
+	} as const;
 	const [label, tone] = labels[compare(parent.dev, dev)];
 	return { label, tone };
 }

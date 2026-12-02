@@ -2,6 +2,7 @@ import './ClipList.css';
 
 import type { ReactElement } from 'react';
 
+import { t } from '@/shared/i18n';
 import { formatClock, formatPercent } from '@/shared/lib/format';
 import { Button, Checkbox, ChipGroup, ToggleChip } from '@/shared/ui';
 
@@ -9,10 +10,10 @@ import type { Clip, ClipCounts, ClipFilter } from '../model/types';
 import { ClipStatusBadge } from './ClipStatusBadge';
 
 const FILTERS: [ClipFilter, string][] = [
-	['draft', 'AI 초안'],
-	['confirmed', '확정'],
-	['new', '정답 없음'],
-	['all', '전체'],
+	['draft', t('AI 초안', 'AI draft')],
+	['confirmed', t('확정', 'Confirmed')],
+	['new', t('정답 없음', 'No label')],
+	['all', t('전체', 'All')],
 ];
 
 function filterCount(counts: ClipCounts, filter: ClipFilter): number
@@ -34,7 +35,7 @@ function ClipFilters({ filter, lowFirst, counts, onChange }: ClipFiltersProps): 
 {
 	return (
 		<div className="clip-list__filters">
-			<ChipGroup label="클립 상태">
+			<ChipGroup label={t('클립 상태', 'Clip status')}>
 				{FILTERS.map(([value, label]) => (
 					<ToggleChip
 						key={value}
@@ -46,7 +47,7 @@ function ClipFilters({ filter, lowFirst, counts, onChange }: ClipFiltersProps): 
 				))}
 			</ChipGroup>
 			<Checkbox
-				label="자신 없는 클립부터"
+				label={t('자신 없는 클립부터', 'Least confident first')}
 				checked={lowFirst}
 				onChange={(e) => onChange(filter, e.target.checked)}
 			/>
@@ -74,7 +75,7 @@ export function ClipList({
 }: ClipListProps): ReactElement
 {
 	return (
-		<section className="clip-list" aria-label="클립 목록">
+		<section className="clip-list" aria-label={t('클립 목록', 'Clip list')}>
 			<ClipFilters {...filters} />
 			<ul className="clip-list__items">
 				{clips.map((clip, index) => (
@@ -95,9 +96,9 @@ export function ClipList({
 					</li>
 				))}
 			</ul>
-			{clips.length === 0 && <p className="muted clip-list__empty">이 조건의 클립이 없어요.</p>}
+			{clips.length === 0 && <p className="muted clip-list__empty">{t('이 조건의 클립이 없어요.', 'No clips match.')}</p>}
 			{clips.length < total && (
-				<Button size="sm" onClick={onMore}>더 불러오기 ({clips.length} / {total.toLocaleString()})</Button>
+				<Button size="sm" onClick={onMore}>{t('더 불러오기', 'Load more')} ({clips.length} / {total.toLocaleString()})</Button>
 			)}
 		</section>
 	);

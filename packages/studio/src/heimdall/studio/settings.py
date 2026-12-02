@@ -20,6 +20,7 @@ from fastapi import APIRouter, Depends
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
+from heimdall.core.i18n import t
 from heimdall.studio.auth import require_admin
 from heimdall.studio.db import connect, note
 
@@ -43,15 +44,15 @@ class Key:
 	"""화면에서 넣을 수 있는 키 하나.
 
 	Attributes:
-		label: 화면에 보일 이름.
+		label: 화면에 보일 이름 (한국어, 영어).
 		url: 키를 만드는 곳.
-		used: 이 키를 쓰는 곳.
+		used: 이 키를 쓰는 곳 (한국어, 영어).
 		check: 값이 맞는지 확인하는 함수 (네트워크). 확인 줄들을 돌려줘요.
 	"""
 
-	label: str
+	label: tuple[str, str]
 	url: str
-	used: str
+	used: tuple[str, str]
 	check: Callable[[str], list[dict]] | None = None
 
 
@@ -73,10 +74,18 @@ def _gated(repo: str, token: str) -> dict:
 	try:
 		auth_check(repo, token=token)
 	except GatedRepoError:
-		return _row(repo, False, '이용 조건에 동의해 주세요', url)
+		return _row(repo, False, t('이용 조건에 동의해 주세요', 'Accept the terms of use'), url)
 	except HfHubHTTPError:
-		return _row(repo, False, '이 토큰으로는 받을 수 없어요 (읽기 권한 확인)', url)
-	return _row(repo, True, '받을 수 있어요', url)
+		return _row(
+			repo,
+			False,
+			t(
+				'이 토큰으로는 받을 수 없어요 (읽기 권한 확인)',
+				"This token can't download it (check read access)",
+			),
+			url,
+		)
+	return _row(repo, True, t('받을 수 있어요', 'Can download'), url)
 
 
 def check_hf(token: str) -> list[dict]:
@@ -94,34 +103,58 @@ def check_hf(token: str) -> list[dict]:
 	try:
 		account = whoami(token=token)['name']
 	except HfHubHTTPError:
-		return [_row('토큰', False, '토큰이 맞지 않아요. 새로 만들어 넣어 주세요')]
+		return [
+			_row(
+				t('토큰', 'Token'),
+				False,
+				t(
+					'토큰이 맞지 않아요. 새로 만들어 넣어 주세요',
+					'The token is wrong. Create a new one and enter it',
+				),
+			)
+		]
 	# huggingface_hub 의 연결 오류(httpx2)는 OSError 가 아니라서 넓게 받아요
 	except Exception:  # noqa: BLE001
-		return [_row('토큰', False, '허깅페이스에 연결하지 못했어요. 인터넷 연결을 확인해 주세요')]
-	return [_row('토큰', True, f'계정 {account}'), *(_gated(repo, token) for repo in HF_GATED)]
+		return [
+			_row(
+				t('토큰', 'Token'),
+				False,
+				t(
+					'허깅페이스에 연결하지 못했어요. 인터넷 연결을 확인해 주세요',
+					"Couldn't reach Hugging Face. Check the internet connection",
+				),
+			)
+		]
+	return [
+		_row(t('토큰', 'Token'), True, t(f'계정 {account}', f'account {account}')),
+		*(_gated(repo, token) for repo in HF_GATED),
+	]
 
 
 KEYS: Final = {
 	'HF_TOKEN': Key(
-		label='허깅페이스 토큰',
+		label=('허깅페이스 토큰', 'Hugging Face token'),
 		url='https://huggingface.co/settings/tokens',
-		used='화자 분리(pyannote community-1) · 게이트 데이터셋 가져오기',
+		used=(
+			'화자 분리(pyannote community-1) · 게이트 데이터셋 가져오기',
+			'speaker diarization (pyannote community-1) · gated dataset import',
+		),
 		check=check_hf,
 	),
 	'ANTHROPIC_API_KEY': Key(
-		label='Anthropic API 키',
+		label=('Anthropic API 키', 'Anthropic API key'),
 		url='https://platform.claude.com/settings/keys',
-		used='도우미 (선택) · Claude',
+		used=('도우미 (선택) · Claude', 'assistant (optional) · Claude'),
 	),
 	'OPENAI_API_KEY': Key(
-		label='OpenAI API 키',
+		label=('OpenAI API 키', 'OpenAI API key'),
 		url='https://platform.openai.com/api-keys',
-		used='도우미 (선택) · OpenAI',
+		used=('도우미 (선택) · OpenAI', 'assistant (optional) · OpenAI'),
 	),
 	'GEMINI_API_KEY': Key(
-		label='Gemini API 키',
+		label=('Gemini API 키', 'Gemini API key'),
 		url='https://aistudio.google.com/apikey',
-		used='도우미 (선택) · Google Gemini',
+		used=('도우미 (선택) · Google Gemini', 'assistant (optional) · Google Gemini'),
 	),
 }
 """화면에서 넣을 수 있는 키. 새 서비스 키가 필요하면 여기에 한 줄 더해요."""
@@ -162,7 +195,12 @@ def key_env() -> dict[str, str]:
 def _known(name: str) -> Key:
 	"""이름이 화면에서 넣을 수 있는 키인지 봐요."""
 	if name not in KEYS:
-		raise LookupError(f'{name} 는 화면에서 넣을 수 있는 키가 아니에요')
+		raise LookupError(
+			t(
+				f'{name} 는 화면에서 넣을 수 있는 키가 아니에요',
+				f'{name} is not a key you can set here',
+			)
+		)
 	return KEYS[name]
 
 
@@ -170,7 +208,13 @@ def _status(name: str) -> dict:
 	"""키 하나의 상태예요. 값은 넣지 않아요."""
 	key = KEYS[name]
 	source = 'env' if os.environ.get(name) else 'file' if name in read_keys() else None
-	return {'name': name, 'label': key.label, 'url': key.url, 'used': key.used, 'source': source}
+	return {
+		'name': name,
+		'label': t(*key.label),
+		'url': key.url,
+		'used': t(*key.used),
+		'source': source,
+	}
 
 
 router = APIRouter(prefix='/api/settings', dependencies=[Depends(require_admin)])
@@ -199,7 +243,12 @@ def save_key(name: str, body: KeyValue) -> dict:
 	key = _known(name)
 	value = body.value.strip()
 	if not value or len(value) > MAX_LENGTH or any(char.isspace() for char in value):
-		raise ValueError(f'키는 공백 없이 {MAX_LENGTH}자 이하로 넣어 주세요')
+		raise ValueError(
+			t(
+				f'키는 공백 없이 {MAX_LENGTH}자 이하로 넣어 주세요',
+				f'Enter the key without spaces, {MAX_LENGTH} characters at most',
+			)
+		)
 	_write({**read_keys(), name: value})
 	return {**_status(name), 'checks': key.check(value) if key.check else []}
 
@@ -222,7 +271,9 @@ def check_key(name: str) -> dict:
 	key = _known(name)
 	value = key_env().get(name)
 	if not value:
-		raise LookupError(f'{key.label}를 아직 넣지 않았어요')
+		raise LookupError(
+			t(f'{key.label[0]}를 아직 넣지 않았어요', f'{key.label[1]} is not set yet')
+		)
 	return {**_status(name), 'checks': key.check(value) if key.check else []}
 
 
@@ -261,7 +312,12 @@ def set_language(body: LanguageInput) -> dict:
 		ValueError: Whisper 가 모르는 언어 코드일 때.
 	"""
 	if body.language not in whisper_languages():
-		raise ValueError(f'Whisper 가 모르는 언어 코드예요: {body.language}')
+		raise ValueError(
+			t(
+				f'Whisper 가 모르는 언어 코드예요: {body.language}',
+				f"Whisper doesn't know the language code: {body.language}",
+			)
+		)
 	with connect() as conn:
 		conn.execute(
 			'INSERT INTO setting (name, value) VALUES (%s, %s)'

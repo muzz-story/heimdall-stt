@@ -16,6 +16,7 @@ import {
 } from '@/domains/environment';
 import { DeployPage, EvaluatePage, ExperimentsPage, ModelSelectPage } from '@/domains/evaluation';
 import { TestPage } from '@/domains/serving';
+import { t } from '@/shared/i18n';
 import { ReviewPage } from '@/domains/transcription';
 
 import { manualFor } from './help/manual';
@@ -131,7 +132,7 @@ export function App(): ReactElement
 			onLogout={auth?.signed_in ? signOut : null}
 			loginOff={auth !== null && !auth.has_users}
 		>
-			<Suspense fallback={<p className="muted">화면을 불러오는 중…</p>}>
+			<Suspense fallback={<p className="muted">{t('화면을 불러오는 중…', 'Loading…')}</p>}>
 				{pages[route]}
 			</Suspense>
 		</AppLayout>

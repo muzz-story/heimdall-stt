@@ -11,7 +11,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { App } from './app/App';
+import { applyLang } from './shared/i18n';
 
+applyLang();
 const root = document.getElementById('root');
 if (root)
 {

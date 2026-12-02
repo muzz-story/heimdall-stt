@@ -3,6 +3,7 @@ import './LoginPage.css';
 import { type FormEvent, type ReactElement, useState } from 'react';
 
 import { errorText } from '@/shared/api/http';
+import { t } from '@/shared/i18n';
 import { Alert, Button, Card, CodeBlock, Field } from '@/shared/ui';
 
 import { login, setupAdmin } from '../api/authApi';
@@ -49,7 +50,7 @@ interface NameProps
 function NameField({ value, onChange, rule = false }: NameProps): ReactElement
 {
 	return (
-		<Field label="아이디" hint={rule ? nameHint(value) : undefined}>
+		<Field label={t('아이디', 'User name')} hint={rule ? nameHint(value) : undefined}>
 			<input
 				autoComplete="username"
 				autoCapitalize="none"
@@ -69,7 +70,7 @@ function LoginForm(): ReactElement
 	return (
 		<form className="login-page__form" onSubmit={send}>
 			<NameField value={name} onChange={setName} />
-			<Field label="비밀번호">
+			<Field label={t('비밀번호', 'Password')}>
 				<input
 					type="password"
 					autoComplete="current-password"
@@ -77,7 +78,7 @@ function LoginForm(): ReactElement
 					onChange={(event) => setPassword(event.target.value)}
 				/>
 			</Field>
-			<Button variant="primary" type="submit" disabled={busy || !name || !password}>로그인</Button>
+			<Button variant="primary" type="submit" disabled={busy || !name || !password}>{t('로그인', 'Sign in')}</Button>
 			{error && <Alert>{error}</Alert>}
 		</form>
 	);
@@ -94,7 +95,7 @@ export function SetupForm(): ReactElement
 	return (
 		<form className="login-page__form" onSubmit={send}>
 			<NameField value={name} onChange={setName} rule />
-			<Field label="비밀번호" hint={passwordHint(password)}>
+			<Field label={t('비밀번호', 'Password')} hint={passwordHint(password)}>
 				<input
 					type="password"
 					autoComplete="new-password"
@@ -102,7 +103,7 @@ export function SetupForm(): ReactElement
 					onChange={(event) => setPassword(event.target.value)}
 				/>
 			</Field>
-			<Field label="비밀번호 확인" hint={confirmHint(password, again)}>
+			<Field label={t('비밀번호 확인', 'Confirm password')} hint={confirmHint(password, again)}>
 				<input
 					type="password"
 					autoComplete="new-password"
@@ -115,7 +116,7 @@ export function SetupForm(): ReactElement
 				type="submit"
 				disabled={busy || !ready}
 			>
-				관리자 계정 만들기
+				{t('관리자 계정 만들기', 'Create admin account')}
 			</Button>
 			{error && <Alert>{error}</Alert>}
 		</form>
@@ -125,9 +126,9 @@ export function SetupForm(): ReactElement
 type Mode = 'login' | 'setup' | 'elsewhere';
 
 const TITLES: Record<Mode, string> = {
-	login: '로그인',
-	setup: '첫 관리자 계정 만들기',
-	elsewhere: '아직 계정이 없어요',
+	login: t('로그인', 'Sign in'),
+	setup: t('첫 관리자 계정 만들기', 'Create the first admin'),
+	elsewhere: t('아직 계정이 없어요', 'No accounts yet'),
 };
 
 /** 비밀번호를 정했으면 로그인, 아니면 이 PC 에서만 처음 정하기, 다른 PC 면 안내예요. */
@@ -145,8 +146,10 @@ const BODIES: Record<Mode, ReactElement> = {
 	setup: (
 		<>
 			<p className="muted">
-				만들면 이 PC 를 포함한 모든 기기에서 로그인해야 써요. 다른 사람 계정은 로그인한 뒤
-				설정에서 만들어요.
+				{t(
+					'만들면 이 PC 를 포함한 모든 기기에서 로그인해야 써요. 다른 사람 계정은 로그인한 뒤 설정에서 만들어요.',
+					'After this, every device including this PC needs to sign in. Create other accounts in Settings after signing in.',
+				)}
 			</p>
 			<SetupForm />
 		</>
@@ -154,10 +157,12 @@ const BODIES: Record<Mode, ReactElement> = {
 	elsewhere: (
 		<>
 			<p className="muted">
-				다른 PC 에서 쓰려면, 스튜디오가 도는 PC 에서 먼저 화면을 열어 관리자 계정을 만들거나
-				아래 명령을 실행해요.
+				{t(
+					'다른 PC 에서 쓰려면, 스튜디오가 도는 PC 에서 먼저 화면을 열어 관리자 계정을 만들거나 아래 명령을 실행해요.',
+					'To use it from another PC, first open the studio on the PC it runs on and create an admin account, or run this command.',
+				)}
 			</p>
-			<CodeBlock>heimdall-studio user add &lt;아이디&gt; --role admin</CodeBlock>
+			<CodeBlock>{t('heimdall-studio user add <아이디> --role admin', 'heimdall-studio user add <name> --role admin')}</CodeBlock>
 		</>
 	),
 };

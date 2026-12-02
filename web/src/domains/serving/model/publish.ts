@@ -1,3 +1,5 @@
+
+import { t } from '@/shared/i18n';
 /** 모델 버전 한 줄이에요 (`GET /api/models`). */
 export interface ModelVersion
 {
@@ -48,7 +50,8 @@ export function publishable(models: readonly ModelVersion[]): ModelVersion[]
 export function modelLabel(model: ModelVersion): string
 {
 	const folder = model.path.split('/').filter(Boolean).at(-1) ?? '';
-	return `#${model.id} · ${model.kind} · ${folder === 'final' ? `시드 ${model.seed ?? '?'} 학습 결과` : folder}`;
+	const seed = String(model.seed ?? '?');
+	return `#${model.id} · ${model.kind} · ${folder === 'final' ? t(`시드 ${seed} 학습 결과`, `seed ${seed} training result`) : folder}`;
 }
 
 /** 이 모델로 만든 공개 패키지 작업이에요 (최근 것부터 3개). */

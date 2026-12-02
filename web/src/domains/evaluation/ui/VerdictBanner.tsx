@@ -2,6 +2,8 @@ import './VerdictBanner.css';
 
 import type { ReactElement, ReactNode } from 'react';
 
+import { t } from '@/shared/i18n';
+
 import type { Summary } from '../model/trust';
 
 const ICONS: Record<Summary['tone'], ReactNode> = {
@@ -21,7 +23,7 @@ interface VerdictBannerProps
 export function VerdictBanner({ summary, action }: VerdictBannerProps): ReactElement
 {
 	return (
-		<section className={`verdict verdict--${summary.tone}`} aria-label="한 줄 판정">
+		<section className={`verdict verdict--${summary.tone}`} aria-label={t('한 줄 판정', 'Verdict')}>
 			<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
 				{ICONS[summary.tone]}
 			</svg>

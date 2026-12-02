@@ -37,7 +37,7 @@ export default tseslint.config(
 			'@stylistic/semi': ['error', 'always'],
 			'@stylistic/brace-style': ['error', 'allman', { allowSingleLine: true }],
 			'@stylistic/comma-dangle': ['error', 'always-multiline'],
-			'@stylistic/max-len': ['error', { code: 100, tabWidth: 4, ignoreUrls: true, ignoreStrings: true }],
+			'@stylistic/max-len': ['error', { code: 100, tabWidth: 4, ignoreUrls: true, ignoreStrings: true, ignoreTemplateLiterals: true }],
 			'no-restricted-imports': ['error', { patterns: [DOMAIN_INSIDE] }],
 		},
 	},

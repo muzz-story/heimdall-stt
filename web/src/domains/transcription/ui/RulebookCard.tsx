@@ -2,6 +2,7 @@ import './RulebookCard.css';
 
 import { type ReactElement, useCallback, useEffect, useState } from 'react';
 
+import { t } from '@/shared/i18n';
 import { errorText } from '@/shared/api/http';
 import { Alert, Badge, Button, Card, CodeBlock, Field } from '@/shared/ui';
 
@@ -37,10 +38,10 @@ function RulebookEditor({ base, taken, onSaved, onCancel }: EditorProps): ReactE
 	};
 	return (
 		<div className="rulebook-card__editor">
-			<Field label="새 버전 이름" inline>
+			<Field label={t('새 버전 이름', 'New version name')} inline>
 				<input value={id} onChange={(e) => rename(e.target.value)} className="mono" />
 			</Field>
-			<Field label={`${base.id} 를 바탕으로 고쳐요 (YAML)`}>
+			<Field label={t(`${base.id} 를 바탕으로 고쳐요 (YAML)`, `Edit based on ${base.id} (YAML)`)}>
 				<textarea
 					className="rulebook-card__text mono"
 					value={text}
@@ -51,12 +52,14 @@ function RulebookEditor({ base, taken, onSaved, onCancel }: EditorProps): ReactE
 			</Field>
 			{error && <Alert>{error}</Alert>}
 			<p className="muted">
-				저장하면 잠겨서 다시 고칠 수 없어요. 규칙서가 다른 점수끼리는 비교하지 않으니, 실험을 만들 때 새 버전을
-				골라 원본과 내 모델을 다시 채점해요.
+				{t(
+					'저장하면 잠겨서 다시 고칠 수 없어요. 규칙서가 다른 점수끼리는 비교하지 않으니, 실험을 만들 때 새 버전을 골라 원본과 내 모델을 다시 채점해요.',
+					'Once saved it is locked. Scores from different rulebooks aren\'t compared, so pick the new version when creating an experiment and score the original and your model again.',
+				)}
 			</p>
 			<div className="rulebook-card__actions">
-				<Button onClick={onCancel}>그만두기</Button>
-				<Button variant="primary" onClick={save} disabled={!id.trim()}>새 버전으로 저장</Button>
+				<Button onClick={onCancel}>{t('그만두기', 'Cancel')}</Button>
+				<Button variant="primary" onClick={save} disabled={!id.trim()}>{t('새 버전으로 저장', 'Save as new version')}</Button>
 			</div>
 		</div>
 	);
@@ -80,7 +83,7 @@ export function RulebookCard(): ReactElement
 	const rulebook = rulebooks.find((item) => item.id === chosen);
 	const aside = rulebooks.length > 1
 		? (
-			<Field label="버전" inline>
+			<Field label={t('버전', 'Version')} inline>
 				<select
 					value={chosen}
 					onChange={(e) => setChosen(e.target.value)}
@@ -90,15 +93,20 @@ export function RulebookCard(): ReactElement
 				</select>
 			</Field>
 		)
-		: <Badge tone="primary">검수 · 채점에 같이 적용</Badge>;
+		: <Badge tone="primary">{t('검수 · 채점에 같이 적용', 'Used for review and scoring')}</Badge>;
 	const saved = (id: string): void =>
 	{
 		setEditing(false);
 		load(id);
 	};
 	return (
-		<Card title="전사 규칙서" aside={aside}>
-			<p className="muted">헷갈리면 여기만 보면 돼요. 검수할 때와 채점 전에 글자를 맞출 때 같은 규칙서를 써요.</p>
+		<Card title={t('전사 규칙서', 'Transcription rulebook')} aside={aside}>
+			<p className="muted">
+				{t(
+					'헷갈리면 여기만 보면 돼요. 검수할 때와 채점 전에 글자를 맞출 때 같은 규칙서를 써요.',
+					'When unsure, look here. The same rulebook is used for review and for normalizing text before scoring.',
+				)}
+			</p>
 			{rulebook && editing && (
 				<RulebookEditor
 					base={rulebook}
@@ -110,10 +118,10 @@ export function RulebookCard(): ReactElement
 			{rulebook && !editing && (
 				<>
 					<CodeBlock>{rulebook.text}</CodeBlock>
-					<Button size="sm" onClick={() => setEditing(true)}>고쳐서 새 버전 만들기</Button>
+					<Button size="sm" onClick={() => setEditing(true)}>{t('고쳐서 새 버전 만들기', 'Edit as a new version')}</Button>
 				</>
 			)}
-			{!rulebook && <p className="muted">[규칙서 없음]</p>}
+			{!rulebook && <p className="muted">{t('[규칙서 없음]', '[no rulebook]')}</p>}
 		</Card>
 	);
 }

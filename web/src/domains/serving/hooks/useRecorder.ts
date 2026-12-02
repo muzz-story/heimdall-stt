@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 
+import { t } from '@/shared/i18n';
 import { errorText } from '@/shared/api/http';
 
 export interface Recorder
@@ -36,7 +37,7 @@ export function useRecorder(onDone: (file: File) => void): Recorder
 				recorder.current = next;
 				setRecording(true);
 			})
-			.catch((reason: unknown) => setError(`마이크를 쓸 수 없어요: ${errorText(reason)}`));
+			.catch((reason: unknown) => setError(t(`마이크를 쓸 수 없어요: ${errorText(reason)}`, `Can't use the microphone: ${errorText(reason)}`)));
 	};
 	const stop = (): void =>
 	{

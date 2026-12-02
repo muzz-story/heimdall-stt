@@ -1,5 +1,6 @@
 // 데이터 가져오기(2단계) 도메인의 모양과 규칙이에요. 이름은 API 응답 그대로 써요.
 
+import { t } from '@/shared/i18n';
 import { formatBytes, formatEta } from '@/shared/lib/format';
 import type { JobStatus } from '@/shared/ui';
 
@@ -45,10 +46,10 @@ export interface ImportJob
 }
 
 export const KIND_LABELS: Record<SourceKind, string> = {
-	own: '직접 녹음',
+	own: t('직접 녹음', 'Own recording'),
 	aihub: 'AI Hub',
-	public: '공개 데이터',
-	tts: 'TTS 합성',
+	public: t('공개 데이터', 'Public data'),
+	tts: t('TTS 합성', 'TTS synthesis'),
 };
 
 /** 출처 장부를 id 순서 줄로 바꿔요. */
@@ -64,9 +65,9 @@ export function hoursText(seconds: number): string
 {
 	if (seconds >= 3600)
 	{
-		return `${(seconds / 3600).toFixed(1)}시간`;
+		return t(`${(seconds / 3600).toFixed(1)}시간`, `${(seconds / 3600).toFixed(1)} h`);
 	}
-	return `${Math.round(seconds / 60)}분`;
+	return t(`${Math.round(seconds / 60)}분`, `${Math.round(seconds / 60)} min`);
 }
 
 /** 이 종류의 출처만이에요. 직접 녹음 칸은 own, 폴더 칸은 own 이 아닌 것을 골라요. */
@@ -83,7 +84,10 @@ export function importText(job: ImportJob): string
 	{
 		return '';
 	}
-	return `녹음 ${r.imported ?? 0}개 가져옴 · 이미 있던 ${r.skipped ?? 0}개 건너뜀 · 클립 ${r.clips ?? 0}개`;
+	return t(
+		`녹음 ${r.imported ?? 0}개 가져옴 · 이미 있던 ${r.skipped ?? 0}개 건너뜀 · 클립 ${r.clips ?? 0}개`,
+		`${r.imported ?? 0} recordings imported · ${r.skipped ?? 0} already there skipped · ${r.clips ?? 0} clips`,
+	);
 }
 
 /**
@@ -105,7 +109,7 @@ export function progressText(
 	const elapsed = started ? (now.getTime() - new Date(started).getTime()) / 1000 : 0;
 	if (step <= 0 || step >= of || elapsed <= 0)
 	{
-		return step <= 0 ? `${head} · 첫 파일을 처리하는 중` : head;
+		return step <= 0 ? `${head} · ${t('첫 파일을 처리하는 중', 'working on the first file')}` : head;
 	}
 	return `${head} · ${formatEta((elapsed / step) * (of - step), now)}`;
 }
@@ -131,15 +135,27 @@ export interface HubPlan
 export function planLines(plan: HubPlan): { lines: string[]; enough: boolean }
 {
 	const all = plan.chosen === plan.files;
-	const chosen = all ? `전부 ${String(plan.files)}개` : `앞에서 ${String(plan.chosen)}개`;
-	const already = plan.already ? ` (이미 받은 ${String(plan.already)}개는 건너뛰어요)` : '';
+	const chosen = all
+		? t(`전부 ${String(plan.files)}개`, `all ${String(plan.files)}`)
+		: t(`앞에서 ${String(plan.chosen)}개`, `the first ${String(plan.chosen)}`);
+	const already = plan.already
+		? t(` (이미 받은 ${String(plan.already)}개는 건너뛰어요)`, ` (skipping ${String(plan.already)} already downloaded)`)
+		: '';
 	return {
 		enough: plan.need_bytes + plan.reserve_bytes <= plan.free_bytes,
 		lines: [
-			`split 전체: parquet ${String(plan.files)}개 · ${formatBytes(plan.total_bytes)}`,
-			`가져올 것: ${chosen}${already} · 새로 받기 ${formatBytes(plan.download_bytes)}`
-				+ ` → 디스크 약 ${formatBytes(plan.need_bytes)} 필요`
-				+ ` · 남은 공간 ${formatBytes(plan.free_bytes)}`,
+			t(
+				`split 전체: parquet ${String(plan.files)}개 · ${formatBytes(plan.total_bytes)}`,
+				`Whole split: ${String(plan.files)} parquet files · ${formatBytes(plan.total_bytes)}`,
+			),
+			t(
+				`가져올 것: ${chosen}${already} · 새로 받기 ${formatBytes(plan.download_bytes)}`
+					+ ` → 디스크 약 ${formatBytes(plan.need_bytes)} 필요`
+					+ ` · 남은 공간 ${formatBytes(plan.free_bytes)}`,
+				`To import: ${chosen}${already} · download ${formatBytes(plan.download_bytes)}`
+					+ ` → about ${formatBytes(plan.need_bytes)} of disk`
+					+ ` · ${formatBytes(plan.free_bytes)} free`,
+			),
 		],
 	};
 }
@@ -153,5 +169,5 @@ export function importName(job: ImportJob): string
 		return `${source} · ${String(job.input.repo ?? '')} (${String(job.input.split ?? '')})`;
 	}
 	const folder = String(job.input.folder ?? '');
-	return `${source} · ${folder.includes('/uploads/') ? '올린 파일' : folder}`;
+	return `${source} · ${folder.includes('/uploads/') ? t('올린 파일', 'uploaded files') : folder}`;
 }

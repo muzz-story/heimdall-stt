@@ -2,6 +2,7 @@ import './LogBox.css';
 
 import { type ReactElement, useEffect, useRef } from 'react';
 
+import { t } from '../../i18n';
 import { CodeBlock } from '../CodeBlock/CodeBlock';
 
 /** 한 번에 보여주는 줄 수예요. 전체는 logs/jobs/<번호>.log 에 있어요. */
@@ -18,7 +19,7 @@ export function LogBox({ lines }: { lines: readonly string[] }): ReactElement
 	}, [text]);
 	return (
 		<div ref={box} className="log-box">
-			<CodeBlock>{text || '아직 로그가 없어요.'}</CodeBlock>
+			<CodeBlock>{text || t('아직 로그가 없어요.', 'No log yet.')}</CodeBlock>
 		</div>
 	);
 }

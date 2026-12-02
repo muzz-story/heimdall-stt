@@ -2,6 +2,7 @@ import './DraftWords.css';
 
 import type { ReactElement, ReactNode } from 'react';
 
+import { t } from '@/shared/i18n';
 import { formatPercent } from '@/shared/lib/format';
 
 import { isLowWord } from '../model/review';
@@ -17,14 +18,14 @@ export function DraftWords({ words }: { words: [string, number][] }): ReactEleme
 {
 	if (words.length === 0)
 	{
-		return <p className="muted">[AI 초안 없음]</p>;
+		return <p className="muted">{t('[AI 초안 없음]', '[no AI draft]')}</p>;
 	}
 	return (
 		<p className="draft-words">
 			{words.map(([word, prob], index) => (
 				<span key={index}>
 					{isLowWord(prob)
-						? <LowWord title={`확률 ${formatPercent(prob)}`}>{word}</LowWord>
+						? <LowWord title={t(`확률 ${formatPercent(prob)}`, `probability ${formatPercent(prob)}`)}>{word}</LowWord>
 						: word}
 					{' '}
 				</span>

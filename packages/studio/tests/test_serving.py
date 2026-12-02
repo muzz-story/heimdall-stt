@@ -22,7 +22,12 @@ def keys_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	monkeypatch.setattr(settings, 'KEYS_FILE', path)
 	monkeypatch.delenv('HF_TOKEN', raising=False)
 	# 허깅페이스에 묻지 않고, hf_ok 만 맞는 토큰으로 쳐요
-	fake = settings.Key('허깅페이스 토큰', 'u', 'x', check=lambda value: [{'ok': value == 'hf_ok'}])
+	fake = settings.Key(
+		('허깅페이스 토큰', 'Hugging Face token'),
+		'u',
+		('x', 'x'),
+		check=lambda value: [{'ok': value == 'hf_ok'}],
+	)
 	monkeypatch.setitem(settings.KEYS, 'HF_TOKEN', fake)
 	return path
 

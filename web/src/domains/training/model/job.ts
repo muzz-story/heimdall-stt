@@ -1,5 +1,7 @@
 // 학습 작업 규칙이에요. 화면 · API 와 상관없는 계산만 둬요.
 
+import { t } from '@/shared/i18n';
+
 import type { Job, JobStatus } from './types';
 
 const ACTIVE: ReadonlySet<JobStatus> = new Set(['queued', 'running']);
@@ -14,8 +16,8 @@ export function isActive(status: JobStatus): boolean
 export function jobLabel(job: Job): string
 {
 	const { experiment, seed, batch_size: batch } = job.input;
-	const batchText = typeof batch === 'number' ? ` · 배치 ${batch}` : '';
-	return `#${job.id} · exp-${String(experiment).padStart(3, '0')} · 시드 ${String(seed)}${batchText}`;
+	const batchText = typeof batch === 'number' ? ` · ${t('배치', 'batch')} ${batch}` : '';
+	return `#${job.id} · exp-${String(experiment).padStart(3, '0')} · ${t('시드', 'seed')} ${String(seed)}${batchText}`;
 }
 
 /** 볼 작업이에요: 주소로 고른 것 → 진행 중인 것 → 가장 최근 것. */

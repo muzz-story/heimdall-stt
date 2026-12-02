@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import { t } from '@/shared/i18n';
+
 /**
  * 화면이 있는 주소 이름이에요.
  * #/env, #/import, #/preprocess, #/review, #/evalset, #/models,
@@ -25,16 +27,16 @@ export interface Step
 
 /** 파이프라인 10단계예요. 단계 메뉴에 이 순서로 보여요. */
 export const STEPS: readonly Step[] = [
-	{ number: 1, label: '환경 점검', route: 'env' },
-	{ number: 2, label: '데이터 가져오기', route: 'import' },
-	{ number: 3, label: '전처리', route: 'preprocess' },
-	{ number: 4, label: '전사 · 검수', route: 'review' },
-	{ number: 5, label: '평가셋 만들기', route: 'evalset' },
-	{ number: 6, label: '모델 선택', route: 'models' },
-	{ number: 7, label: '학습', route: 'train' },
-	{ number: 8, label: '평가', route: 'evaluate' },
-	{ number: 9, label: '변환 · 배포', route: 'deploy' },
-	{ number: 10, label: '테스트', route: 'test' },
+	{ number: 1, label: t('환경 점검', 'Environment'), route: 'env' },
+	{ number: 2, label: t('데이터 가져오기', 'Import data'), route: 'import' },
+	{ number: 3, label: t('전처리', 'Preprocess'), route: 'preprocess' },
+	{ number: 4, label: t('전사 · 검수', 'Transcribe · review'), route: 'review' },
+	{ number: 5, label: t('평가셋 만들기', 'Eval set'), route: 'evalset' },
+	{ number: 6, label: t('모델 선택', 'Choose a model'), route: 'models' },
+	{ number: 7, label: t('학습', 'Train'), route: 'train' },
+	{ number: 8, label: t('평가', 'Evaluate'), route: 'evaluate' },
+	{ number: 9, label: t('변환 · 배포', 'Convert · deploy'), route: 'deploy' },
+	{ number: 10, label: t('테스트', 'Test'), route: 'test' },
 ];
 
 /** 주소의 #/<단계>/<값> 을 읽어요. 모르는 주소는 검수 화면으로 보내요. */

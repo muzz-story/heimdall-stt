@@ -31,6 +31,7 @@ from psycopg.rows import DictRow
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
+from heimdall.core.i18n import t
 from heimdall.studio.db import connect, note
 
 TOKEN_ENV: Final = 'HEIMDALL_TOKEN'
@@ -103,7 +104,12 @@ def _record(password: str) -> dict:
 		LoginError: 너무 짧을 때.
 	"""
 	if len(password) < MIN_LENGTH:
-		raise LoginError(f'비밀번호는 {MIN_LENGTH}자 이상으로 정해 주세요')
+		raise LoginError(
+			t(
+				f'비밀번호는 {MIN_LENGTH}자 이상으로 정해 주세요',
+				f'Use a password of at least {MIN_LENGTH} characters',
+			)
+		)
 	salt = secrets.token_bytes(16)
 	return {
 		**SCRYPT,
@@ -140,7 +146,12 @@ def add_user(name: str, password: str, role: Role) -> User:
 		LoginError: 아이디 모양이 맞지 않거나 비밀번호가 짧을 때.
 	"""
 	if not re.fullmatch(NAME_PATTERN, name):
-		raise LoginError('아이디는 영어 소문자 · 숫자 · . _ - 로 2~32자예요')
+		raise LoginError(
+			t(
+				'아이디는 영어 소문자 · 숫자 · . _ - 로 2~32자예요',
+				'User names are 2–32 lowercase letters, digits, . _ -',
+			)
+		)
 	with connect() as conn:
 		row = conn.execute(
 			'INSERT INTO app_user (name, role, password) VALUES (%s, %s, %s)'
@@ -161,7 +172,7 @@ def set_password(user_id: int, password: str) -> None:
 	with connect() as conn:
 		done = conn.execute('UPDATE app_user SET password = %s WHERE id = %s', (record, user_id))
 		if done.rowcount == 0:
-			raise LookupError(f'사용자 {user_id} 가 없어요')
+			raise LookupError(t(f'사용자 {user_id} 가 없어요', f'No user {user_id}'))
 		conn.execute('DELETE FROM session WHERE user_id = %s', (user_id,))
 
 
@@ -284,13 +295,20 @@ def guard(request: Request) -> Response | None:
 	if request.url.path.startswith('/api/auth') or request.state.token or request.state.user:
 		return None
 	if has_users():
-		return JSONResponse({'error': '로그인해 주세요', 'login': True}, status_code=401)
+		return JSONResponse(
+			{'error': t('로그인해 주세요', 'Please sign in'), 'login': True}, status_code=401
+		)
 	if os.environ.get(TOKEN_ENV):
-		return JSONResponse({'error': '접속 토큰이 맞지 않아요'}, status_code=401)
+		return JSONResponse(
+			{'error': t('접속 토큰이 맞지 않아요', 'The access token is wrong')}, status_code=401
+		)
 	if not is_local(request):
-		message = (
+		message = t(
 			'계정이 없을 때는 이 PC 의 스튜디오 화면만 받아요.'
-			' 다른 PC 에서 쓰려면 스튜디오가 도는 PC 에서 먼저 관리자 계정을 만들어 주세요'
+			' 다른 PC 에서 쓰려면 스튜디오가 도는 PC 에서 먼저 관리자 계정을 만들어 주세요',
+			'Without accounts the studio only answers this PC.'
+			' To use it from another PC, first create an admin account on the PC running the '
+			'studio',
 		)
 		return JSONResponse({'error': message}, status_code=403)
 	return None
@@ -318,7 +336,7 @@ def require_admin(request: Request) -> None:
 		PermissionError: 관리자가 아닐 때 (403).
 	"""
 	if not is_admin(request):
-		raise PermissionError('관리자만 할 수 있어요')
+		raise PermissionError(t('관리자만 할 수 있어요', 'Admins only'))
 
 
 def is_admin(request: Request) -> bool:
@@ -452,9 +470,19 @@ def post_setup(body: Credentials, request: Request) -> Response:
 	"""
 	note(name=body.name)
 	if has_users():
-		raise LoginError('이미 계정이 있어요. 관리자에게 계정을 받아요')
+		raise LoginError(
+			t(
+				'이미 계정이 있어요. 관리자에게 계정을 받아요',
+				'Accounts already exist. Ask an admin for one',
+			)
+		)
 	if not is_local(request):
-		raise LoginError('첫 관리자 계정은 스튜디오가 도는 PC 에서 만들어요')
+		raise LoginError(
+			t(
+				'첫 관리자 계정은 스튜디오가 도는 PC 에서 만들어요',
+				'Create the first admin on the PC running the studio',
+			)
+		)
 	return _with_session(add_user(body.name, body.password, 'admin'), request)
 
 
@@ -465,12 +493,21 @@ def post_login(body: Credentials, request: Request) -> Response:
 	client, name = client_address(request), f'name:{body.name}'
 	if _locked(client) or _locked(name, NAME_FAIL_LIMIT):
 		return JSONResponse(
-			{'error': f'여러 번 틀렸어요. {LOCK_SECONDS}초 뒤에 다시 해 주세요'}, status_code=429
+			{
+				'error': t(
+					f'여러 번 틀렸어요. {LOCK_SECONDS}초 뒤에 다시 해 주세요',
+					f'Too many failures. Try again in {LOCK_SECONDS} seconds',
+				)
+			},
+			status_code=429,
 		)
 	user = authenticate(body.name, body.password)
 	if user is None:
 		_failed(client, name)
-		return JSONResponse({'error': '아이디나 비밀번호가 맞지 않아요'}, status_code=401)
+		return JSONResponse(
+			{'error': t('아이디나 비밀번호가 맞지 않아요', 'Wrong user name or password')},
+			status_code=401,
+		)
 	return _with_session(user, request)
 
 
@@ -489,11 +526,14 @@ def post_password(body: PasswordChange, request: Request) -> Response:
 	"""내 비밀번호를 바꿔요. 내 다른 기기는 모두 로그아웃되고 이 기기는 새로 로그인돼요."""
 	user = current_user(request)
 	if user is None:
-		return JSONResponse({'error': '로그인해 주세요'}, status_code=401)
+		return JSONResponse({'error': t('로그인해 주세요', 'Please sign in')}, status_code=401)
 	client = client_address(request)
 	if _locked(client) or authenticate(user.name, body.current) is None:
 		_failed(client)
-		return JSONResponse({'error': '지금 비밀번호가 맞지 않아요'}, status_code=400)
+		return JSONResponse(
+			{'error': t('지금 비밀번호가 맞지 않아요', 'The current password is wrong')},
+			status_code=400,
+		)
 	set_password(user.id, body.password)
 	return _with_session(user, request)
 
@@ -523,10 +563,10 @@ def put_role(user_id: int, body: RoleChange) -> dict:
 	"""
 	with connect() as conn:
 		if body.role == 'member' and _admins(conn, user_id) == 0:
-			raise LoginError('관리자가 한 명은 있어야 해요')
+			raise LoginError(t('관리자가 한 명은 있어야 해요', 'There must be at least one admin'))
 		done = conn.execute('UPDATE app_user SET role = %s WHERE id = %s', (body.role, user_id))
 	if done.rowcount == 0:
-		raise LookupError(f'사용자 {user_id} 가 없어요')
+		raise LookupError(t(f'사용자 {user_id} 가 없어요', f'No user {user_id}'))
 	return {'id': user_id, 'role': body.role}
 
 
@@ -547,12 +587,12 @@ def delete_user(user_id: int, request: Request) -> dict:
 	"""
 	me = current_user(request)
 	if me is not None and me.id == user_id:
-		raise LoginError('나 자신은 지울 수 없어요')
+		raise LoginError(t('나 자신은 지울 수 없어요', "You can't delete yourself"))
 	with connect() as conn:
 		row = conn.execute('SELECT role FROM app_user WHERE id = %s', (user_id,)).fetchone()
 		if row is None:
-			raise LookupError(f'사용자 {user_id} 가 없어요')
+			raise LookupError(t(f'사용자 {user_id} 가 없어요', f'No user {user_id}'))
 		if row['role'] == 'admin' and _admins(conn, user_id) == 0:
-			raise LoginError('관리자가 한 명은 있어야 해요')
+			raise LoginError(t('관리자가 한 명은 있어야 해요', 'There must be at least one admin'))
 		conn.execute('DELETE FROM app_user WHERE id = %s', (user_id,))
 	return {'id': user_id}

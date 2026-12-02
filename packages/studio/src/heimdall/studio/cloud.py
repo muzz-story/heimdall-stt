@@ -26,6 +26,7 @@ from pydantic import BaseModel
 
 import heimdall.core
 from heimdall.core.config import TrainConfig, data_path, load_config
+from heimdall.core.i18n import t
 from heimdall.studio.db import connect
 from heimdall.studio.experiments import experiment_dir
 from heimdall.studio.jobs import CloudPackInput, enqueue
@@ -150,7 +151,12 @@ def _safe(relative: str) -> str:
 	"""
 	path = PurePosixPath(relative)
 	if path.is_absolute() or '..' in path.parts:
-		raise ValueError(f'데이터 폴더 밖 경로는 묶을 수 없어요: {relative}')
+		raise ValueError(
+			t(
+				f'데이터 폴더 밖 경로는 묶을 수 없어요: {relative}',
+				f"Paths outside the data folder can't be packed: {relative}",
+			)
+		)
 	return relative
 
 
@@ -180,7 +186,7 @@ def _keep(path: str, allowed: set[str]) -> tuple[list[str], Counter[str]]:
 		if row.get('source', '') in allowed:
 			kept.append(line)
 		else:
-			dropped[row.get('source') or '(출처 없음)'] += 1
+			dropped[row.get('source') or t('(출처 없음)', '(no source)')] += 1
 	return kept, dropped
 
 
@@ -202,7 +208,7 @@ def plan_pack(experiment_id: int) -> Plan:
 			'SELECT seeds FROM experiment WHERE id = %s', (experiment_id,)
 		).fetchone()
 	if row is None:
-		raise LookupError(f'실험 {experiment_id} 이 없어요')
+		raise LookupError(t(f'실험 {experiment_id} 이 없어요', f'No experiment {experiment_id}'))
 	folder = experiment_dir(experiment_id)
 	text = (folder / 'config.yaml').read_bytes()
 	plan = Plan(
@@ -217,7 +223,10 @@ def plan_pack(experiment_id: int) -> Plan:
 		kept, dropped = _keep(path, allowed)
 		if not kept:
 			raise ValueError(
-				f'{path} 에 외부에 올려도 되는 클립이 없어요 (출처 장부의 업로드 허용)'
+				t(
+					f'{path} 에 외부에 올려도 되는 클립이 없어요 (출처 장부의 업로드 허용)',
+					f'{path} has no clips allowed outside (upload permission in the source ledger)',
+				)
 			)
 		plan.manifests[path] = kept
 		plan.counts[split] = len(kept)
@@ -265,7 +274,12 @@ def core_source() -> Path:
 	"""
 	root = Path(heimdall.core.__file__).resolve().parents[3]
 	if not (root / 'pyproject.toml').exists():
-		raise FileNotFoundError('학습 코어 소스 폴더가 없어요. 저장소에서 설치한 스튜디오로 묶어요')
+		raise FileNotFoundError(
+			t(
+				'학습 코어 소스 폴더가 없어요. 저장소에서 설치한 스튜디오로 묶어요',
+				'No training core source folder. Pack from a studio installed from the repository',
+			)
+		)
 	return root
 
 
@@ -345,7 +359,12 @@ def _result_info(tar: tarfile.TarFile) -> dict:
 	except KeyError:
 		member = None
 	if member is None:
-		raise ValueError(f'{RESULT_FILE} 이 없어요. run.sh 가 만든 result.tgz 를 넣어 주세요')
+		raise ValueError(
+			t(
+				f'{RESULT_FILE} 이 없어요. run.sh 가 만든 result.tgz 를 넣어 주세요',
+				f'No {RESULT_FILE}. Use the result.tgz made by run.sh',
+			)
+		)
 	return json.loads(member.read())
 
 
@@ -362,9 +381,20 @@ def _check_experiment(info: dict) -> Path:
 	folder = experiment_dir(int(info['experiment']))
 	config = folder / 'config.yaml'
 	if not config.exists():
-		raise LookupError(f'실험 {info["experiment"]} 이 이 스튜디오에 없어요')
+		raise LookupError(
+			t(
+				f'실험 {info["experiment"]} 이 이 스튜디오에 없어요',
+				f'Experiment {info["experiment"]} is not in this studio',
+			)
+		)
 	if hashlib.sha256(config.read_bytes()).hexdigest() != info.get('config_sha256'):
-		raise ValueError(f'{info.get("pack")} 은 지금 실험 {info["experiment"]} 과 설정이 달라요')
+		raise ValueError(
+			t(
+				f'{info.get("pack")} 은 지금 실험 {info["experiment"]} 과 설정이 달라요',
+				f'{info.get("pack")} differs from the current settings of experiment '
+				f'{info["experiment"]}',
+			)
+		)
 	return folder
 
 
@@ -383,7 +413,12 @@ def _run_seeds(members: list[tarfile.TarInfo], runs: str) -> set[int]:
 		inside = parts[: len(base)] == base and len(parts) > len(base)
 		seed = parts[len(base)] if inside else ''
 		if not (seed.startswith('seed-') and seed[5:].isdigit()):
-			raise ValueError(f'결과에 실험 시드 폴더가 아닌 파일이 있어요: {member.name}')
+			raise ValueError(
+				t(
+					f'결과에 실험 시드 폴더가 아닌 파일이 있어요: {member.name}',
+					f'The result has a file outside the seed folders: {member.name}',
+				)
+			)
 		seeds.add(int(seed[5:]))
 	return seeds
 
@@ -408,11 +443,15 @@ def unpack_result(tgz: Path) -> dict:
 		members = [member for member in tar.getmembers() if member.name != RESULT_FILE]
 		seeds = sorted(_run_seeds(members, runs))
 		if not seeds:
-			raise ValueError('결과에 학습한 시드가 없어요')
+			raise ValueError(t('결과에 학습한 시드가 없어요', 'The result has no trained seeds'))
 		for seed in seeds:
 			if (folder / 'runs' / f'seed-{seed}').exists():
 				raise FileExistsError(
-					f'seed-{seed} 폴더가 이미 있어요. 이 PC 에서 돌린 결과인지 확인해요'
+					t(
+						f'seed-{seed} 폴더가 이미 있어요. 이 PC 에서 돌린 결과인지 확인해요',
+						f'The seed-{seed} folder already exists. Check whether it was trained '
+						'on this PC',
+					)
 				)
 		staging = Path(tempfile.mkdtemp(prefix='cloud-', dir=folder))
 		try:
@@ -431,7 +470,12 @@ def _move_runs(source: Path, target: Path, seeds: list[int]) -> dict:
 	"""
 	for seed in seeds:
 		if not (source / f'seed-{seed}' / 'final').is_dir():
-			raise ValueError(f'seed-{seed} 에 final 이 없어요. 학습이 끝난 결과인지 확인해요')
+			raise ValueError(
+				t(
+					f'seed-{seed} 에 final 이 없어요. 학습이 끝난 결과인지 확인해요',
+					f'seed-{seed} has no final. Check that training finished',
+				)
+			)
 	target.mkdir(exist_ok=True)
 	for seed in seeds:
 		(source / f'seed-{seed}').rename(target / f'seed-{seed}')
@@ -498,7 +542,7 @@ def export_file(job_id: int, kind: str) -> FileResponse:
 	path = Path(row['result']['done']).resolve() if row else None
 	inside = path is not None and path.is_relative_to(data_path('exports').resolve())
 	if path is None or not inside or not path.is_file():
-		raise LookupError(f'작업 {job_id} 의 패키지가 없어요')
+		raise LookupError(t(f'작업 {job_id} 의 패키지가 없어요', f'Job {job_id} has no package'))
 	return FileResponse(path, filename=path.name, media_type='application/zip')
 
 

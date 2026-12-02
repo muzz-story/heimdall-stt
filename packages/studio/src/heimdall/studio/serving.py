@@ -21,6 +21,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from heimdall.core.config import data_path
+from heimdall.core.i18n import t
 from heimdall.studio.db import connect
 from heimdall.studio.settings import key_env, studio_language
 
@@ -122,7 +123,9 @@ def start_server(diarize: bool, device: str = 'cpu') -> dict:
 	"""
 	with _lock:
 		if (_server.proc and _server.proc.poll() is None) or _models() is not None:
-			raise FileExistsError(f'{URL} 에 서빙이 이미 떠 있어요')
+			raise FileExistsError(
+				t(f'{URL} 에 서빙이 이미 떠 있어요', f'Serving is already running at {URL}')
+			)
 		argv = [*SERVE, str(data_path('models')), '--device', device, '--port', str(PORT)]
 		log = data_path('logs/serve.log')
 		log.parent.mkdir(parents=True, exist_ok=True)
@@ -230,10 +233,16 @@ def transcribe(
 			timeout=httpx.Timeout(TRANSCRIBE_TIMEOUT, connect=3.0),
 		)
 	except (httpx.ConnectError, httpx.ConnectTimeout):
-		return JSONResponse({'error': 'API 서버를 먼저 시작해 주세요'}, status_code=409)
+		return JSONResponse(
+			{'error': t('API 서버를 먼저 시작해 주세요', 'Start the API server first')},
+			status_code=409,
+		)
 	body = reply.json()
 	if not reply.is_success:
-		return JSONResponse({'error': body.get('detail', '받아쓰지 못했어요')}, reply.status_code)
+		return JSONResponse(
+			{'error': body.get('detail', t('받아쓰지 못했어요', "Couldn't transcribe"))},
+			reply.status_code,
+		)
 	return {**body, 'hotwords': terms, 'seconds': round(time.perf_counter() - began, 2)}
 
 
@@ -252,11 +261,13 @@ def add_term(body: TermInput) -> list[str]:
 	"""
 	term = ' '.join(body.term.split())
 	if not 0 < len(term) <= 50:
-		raise ValueError('용어는 50자 이하로 넣어 주세요')
+		raise ValueError(t('용어는 50자 이하로 넣어 주세요', 'Terms can be 50 characters at most'))
 	with connect() as conn:
 		count = conn.execute('SELECT count(*) AS n FROM term_list').fetchone()
 		if count and count['n'] >= MAX_TERMS:
-			raise ValueError(f'용어는 {MAX_TERMS}개까지 넣을 수 있어요')
+			raise ValueError(
+				t(f'용어는 {MAX_TERMS}개까지 넣을 수 있어요', f'Up to {MAX_TERMS} terms')
+			)
 		conn.execute('INSERT INTO term_list (term) VALUES (%s) ON CONFLICT DO NOTHING', (term,))
 	return list_terms()
 

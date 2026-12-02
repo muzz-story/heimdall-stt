@@ -26,6 +26,7 @@ import httpx
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
+from heimdall.core.i18n import t
 from heimdall.studio.audit import record
 from heimdall.studio.auth import client_address, require_admin
 from heimdall.studio.settings import KEYS_FILE
@@ -183,7 +184,12 @@ def _check_id_token(id_token: str, client_id: str, nonce: str) -> dict:
 	audience = claims.get('aud')
 	audiences = audience if isinstance(audience, list) else [audience]
 	if claims.get('iss') != ISSUER or client_id not in audiences or claims.get('nonce') != nonce:
-		raise SignInError('ID 토큰이 이 로그인과 맞지 않아요. 다시 로그인해 주세요')
+		raise SignInError(
+			t(
+				'ID 토큰이 이 로그인과 맞지 않아요. 다시 로그인해 주세요',
+				"The ID token doesn't match this sign-in. Sign in again",
+			)
+		)
 	return claims
 
 
@@ -205,7 +211,12 @@ def _token_request(form: dict) -> dict:
 		data = _load()
 		_save({key: data[key] for key in ('host_id', 'client_id') if key in data})
 	raise SignInError(
-		f'ChatGPT 로그인이 끝났어요. 설정에서 다시 로그인해 주세요 ({error or reply.status_code})'
+		t(
+			'ChatGPT 로그인이 끝났어요. 설정에서 다시 로그인해 주세요 '
+			f'({error or reply.status_code})',
+			'The ChatGPT sign-in expired. Sign in again in Settings '
+			f'({error or reply.status_code})',
+		)
 	)
 
 
@@ -226,10 +237,20 @@ def finish(state: str, code: str, client_id: str) -> dict:
 	with _lock:
 		pending = _pending.pop(state, None)
 	if pending is None or time.time() - pending.started > PENDING_SECONDS:
-		raise SignInError('로그인 요청이 맞지 않거나 너무 오래됐어요. 설정에서 다시 시작해 주세요')
+		raise SignInError(
+			t(
+				'로그인 요청이 맞지 않거나 너무 오래됐어요. 설정에서 다시 시작해 주세요',
+				'The sign-in request is wrong or too old. Start again in Settings',
+			)
+		)
 	issued = pending.client_id or client_id
 	if not issued:
-		raise SignInError('OpenAI 가 client_id 를 주지 않았어요. 다시 시작해 주세요')
+		raise SignInError(
+			t(
+				'OpenAI 가 client_id 를 주지 않았어요. 다시 시작해 주세요',
+				"OpenAI didn't return a client_id. Start again",
+			)
+		)
 	tokens = _token_request(
 		{
 			'grant_type': 'authorization_code',
@@ -270,9 +291,16 @@ def access_token() -> str:
 	with _lock:
 		data = _load()
 		if not data.get('refresh_token'):
-			raise SignInError('설정에서 ChatGPT 로 로그인해 주세요')
+			raise SignInError(
+				t('설정에서 ChatGPT 로 로그인해 주세요', 'Sign in with ChatGPT in Settings')
+			)
 		if PLAN_SCOPE not in str(data.get('scope', '')).split():
-			raise SignInError('ChatGPT 플랜 사용을 승인하지 않았어요. 다시 로그인해 승인해 주세요')
+			raise SignInError(
+				t(
+					'ChatGPT 플랜 사용을 승인하지 않았어요. 다시 로그인해 승인해 주세요',
+					'ChatGPT plan use was not approved. Sign in again and approve it',
+				)
+			)
 		if time.time() < float(data.get('expires_at', 0)) - REFRESH_MARGIN:
 			return data['access_token']
 		tokens = _token_request(

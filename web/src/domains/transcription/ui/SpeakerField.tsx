@@ -2,6 +2,7 @@ import './SpeakerField.css';
 
 import { type FormEvent, type ReactElement, useEffect, useState } from 'react';
 
+import { t } from '@/shared/i18n';
 import { errorText } from '@/shared/api/http';
 import { Button, Field } from '@/shared/ui';
 
@@ -30,14 +31,14 @@ export function SpeakerField({ clip, onSaved }: {
 			.then(() =>
 			{
 				setSaved(next);
-				setNote('바꿨어요. 다음에 만드는 평가셋 · 데이터셋부터 적용돼요.');
+				setNote(t('바꿨어요. 다음에 만드는 평가셋 · 데이터셋부터 적용돼요.', 'Changed. Applies from the next eval set and dataset you make.'));
 				onSaved({ ...clip, speaker: next });
 			})
 			.catch((e: unknown) => setNote(errorText(e)));
 	};
 	return (
 		<form className="speaker-field" onSubmit={submit}>
-			<Field label="화자" inline>
+			<Field label={t('화자', 'Speaker')} inline>
 				<input
 					list="speaker-ids"
 					value={speaker}
@@ -49,7 +50,7 @@ export function SpeakerField({ clip, onSaved }: {
 				{speakers.map((id) => <option key={id} value={id} />)}
 			</datalist>
 			<Button size="sm" type="submit" disabled={!speaker.trim() || speaker.trim() === saved}>
-				화자 바꾸기
+				{t('화자 바꾸기', 'Change speaker')}
 			</Button>
 			{note && <span className="speaker-field__note muted">{note}</span>}
 		</form>

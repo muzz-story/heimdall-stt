@@ -2,6 +2,8 @@ import './TechNote.css';
 
 import type { ReactElement, ReactNode } from 'react';
 
+import { t } from '../../i18n';
+
 export interface TechNoteProps
 {
 	/** 질문형 제목 ("LoRA 가 뭐야?"). */
@@ -15,7 +17,7 @@ export function TechNote({ title, children }: TechNoteProps): ReactElement
 	return (
 		<details className="tech-note" open>
 			<summary className="tech-note__summary">
-				<span className="tech-note__tag">기술 노트</span>
+				<span className="tech-note__tag">{t('기술 노트', 'Tech note')}</span>
 				{title}
 			</summary>
 			<div className="tech-note__body">{children}</div>

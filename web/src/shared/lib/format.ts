@@ -1,5 +1,7 @@
 // 화면에 보이는 숫자 · 시간 모양을 한곳에서 정해요.
 
+import { lang, t } from '../i18n';
+
 /** 글자 오류율(0~1)을 "8.3%" 처럼 써요. */
 export function formatPercent(rate: number): string
 {
@@ -19,10 +21,11 @@ function formatDuration(seconds: number): string
 	const minutes = Math.round(seconds / 60);
 	if (minutes < 60)
 	{
-		return `${Math.max(minutes, 1)}분`;
+		return t(`${Math.max(minutes, 1)}분`, `${Math.max(minutes, 1)} min`);
 	}
 	const hours = Math.floor(minutes / 60);
-	return minutes % 60 ? `${hours}시간 ${minutes % 60}분` : `${hours}시간`;
+	const [h, m] = [t(`${hours}시간`, `${hours} h`), t(`${minutes % 60}분`, `${minutes % 60} min`)];
+	return minutes % 60 ? `${h} ${m}` : h;
 }
 
 /** 남은 초를 "예상 완료 오후 3:40 · 약 9분 남음" 처럼 써요. */
@@ -30,12 +33,16 @@ export function formatEta(etaSeconds: number, now: Date = new Date()): string
 {
 	if (etaSeconds < 60)
 	{
-		return '곧 끝나요';
+		return t('곧 끝나요', 'Almost done');
 	}
 	const done = new Date(now.getTime() + etaSeconds * 1000);
 	const hour = done.getHours();
-	const clock = `${hour < 12 ? '오전' : '오후'} ${hour % 12 || 12}:`
-		+ String(done.getMinutes()).padStart(2, '0');
+	const minute = String(done.getMinutes()).padStart(2, '0');
+	if (lang === 'en')
+	{
+		return `Done at ${hour % 12 || 12}:${minute} ${hour < 12 ? 'AM' : 'PM'} · about ${formatDuration(etaSeconds)} left`;
+	}
+	const clock = `${hour < 12 ? '오전' : '오후'} ${hour % 12 || 12}:${minute}`;
 	return `예상 완료 ${clock} · 약 ${formatDuration(etaSeconds)} 남음`;
 }
 

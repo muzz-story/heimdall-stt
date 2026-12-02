@@ -1,5 +1,6 @@
 import { type FormEvent, type ReactElement, useState } from 'react';
 
+import { t } from '@/shared/i18n';
 import { errorText } from '@/shared/api/http';
 import { Alert, Badge, Button, Card, Checkbox, Field } from '@/shared/ui';
 
@@ -21,13 +22,13 @@ interface PickerProps
 function SourcePicker({ sources, value, onChange }: PickerProps): ReactElement
 {
 	return (
-		<Field label="출처" hint={sources.length ? undefined : '아래 출처 장부에서 출처를 먼저 더해요'}>
+		<Field label={t('출처', 'Source')} hint={sources.length ? undefined : t('아래 출처 장부에서 출처를 먼저 더해요', 'Add a source in the ledger below first')}>
 			<select
 				value={value}
 				onChange={(event) => onChange(event.target.value)}
 				disabled={!sources.length}
 			>
-				<option value="">고르기</option>
+				<option value="">{t('고르기', 'Choose')}</option>
 				{sources.map((source) => (
 					<option key={source.id} value={source.id}>
 						{source.id} · {source.license}
@@ -47,7 +48,10 @@ interface EnvProps
 function EnvField({ value, onChange }: EnvProps): ReactElement
 {
 	return (
-		<Field label="녹음 환경" hint="예: meeting · phone · lecture. 평가 화면에서 환경별 점수로 나눠요">
+		<Field
+			label={t('녹음 환경', 'Recording setting')}
+			hint={t('예: meeting · phone · lecture. 평가 화면에서 환경별 점수로 나눠요', 'e.g. meeting · phone · lecture. The evaluation screen scores each setting')}
+		>
 			<input value={value} onChange={(event) => onChange(event.target.value)} />
 		</Field>
 	);
@@ -74,24 +78,35 @@ export function RecordingCard({ imports }: { imports: Imports }): ReactElement
 		}).then((ok) => ok && setFiles([])).finally(() => setBusy(false));
 	};
 	return (
-		<Card title="내 녹음 파일" aside={<Badge tone="primary">평가셋에 들어가요</Badge>}>
-			<p className="muted">wav · mp3 · m4a · mp4 등을 골라 올려요. 16kHz 로 바꾸고 30초 이하 클립으로 잘라요.</p>
+		<Card title={t('내 녹음 파일', 'My recordings')} aside={<Badge tone="primary">{t('평가셋에 들어가요', 'Goes into the eval set')}</Badge>}>
+			<p className="muted">
+				{t(
+					'wav · mp3 · m4a · mp4 등을 골라 올려요. 16kHz 로 바꾸고 30초 이하 클립으로 잘라요.',
+					'Pick wav, mp3, m4a, mp4 and similar files to upload. They become 16 kHz and are cut into clips of 30 s or less.',
+				)}
+			</p>
 			<form className="import-page__form" onSubmit={submit}>
-				<Field label="녹음 파일" hint={files.length ? `${files.length}개 골랐어요` : undefined}>
+				<Field
+					label={t('녹음 파일', 'Recording files')}
+					hint={files.length ? t(`${files.length}개 골랐어요`, `${files.length} chosen`) : undefined}
+				>
 					<input type="file" multiple accept={ACCEPT} onChange={(event) => setFiles([...event.target.files ?? []])} />
 				</Field>
 				<SourcePicker sources={own} value={source} onChange={setSource} />
-				<Field label="화자" hint="화자 단위로 평가셋을 나눠요. 비우면 녹음마다 다른 화자로 봐요">
+				<Field
+					label={t('화자', 'Speaker')}
+					hint={t('화자 단위로 평가셋을 나눠요. 비우면 녹음마다 다른 화자로 봐요', 'The eval set is split by speaker. Empty means each recording is its own speaker')}
+				>
 					<input value={speaker} onChange={(event) => setSpeaker(event.target.value)} />
 				</Field>
 				<EnvField value={env} onChange={setEnv} />
 				<Checkbox
-					label="녹음된 사람 모두가 연구용 사용에 동의했어요"
+					label={t('녹음된 사람 모두가 연구용 사용에 동의했어요', 'Everyone recorded agreed to research use')}
 					checked={consent}
 					onChange={(event) => setConsent(event.target.checked)}
 				/>
 				<Button variant="primary" type="submit" disabled={busy || !files.length || !source || !consent}>
-					{busy ? '올리는 중…' : '올리고 가져오기'}
+					{busy ? t('올리는 중…', 'Uploading…') : t('올리고 가져오기', 'Upload and import')}
 				</Button>
 			</form>
 		</Card>
@@ -111,10 +126,18 @@ export function FolderCard({ imports }: { imports: Imports }): ReactElement
 		void imports.run(() => importFolder({ folder: folder.trim(), source, speaker: '', env, consent: false }));
 	};
 	return (
-		<Card title="AI Hub · 내려받은 폴더">
-			<p className="muted">내려받은 폴더를 WSL 경로로 지정해요. 데이터셋마다 약관이 달라서 출처 장부에 꼭 적어요.</p>
+		<Card title={t('AI Hub · 내려받은 폴더', 'AI Hub · downloaded folder')}>
+			<p className="muted">
+				{t(
+					'내려받은 폴더를 WSL 경로로 지정해요. 데이터셋마다 약관이 달라서 출처 장부에 꼭 적어요.',
+					'Point to the downloaded folder by its WSL path. Terms differ per dataset, so record them in the source ledger.',
+				)}
+			</p>
 			<form className="import-page__form" onSubmit={submit}>
-				<Field label="WSL 폴더 경로" hint="예: /home/나/aihub/회의음성. 하위 폴더까지 찾아요">
+				<Field
+					label={t('WSL 폴더 경로', 'WSL folder path')}
+					hint={t('예: /home/나/aihub/회의음성. 하위 폴더까지 찾아요', 'e.g. /home/me/aihub/meetings. Subfolders are searched too')}
+				>
 					<input
 						value={folder}
 						spellCheck={false}
@@ -123,7 +146,7 @@ export function FolderCard({ imports }: { imports: Imports }): ReactElement
 				</Field>
 				<SourcePicker sources={others} value={source} onChange={setSource} />
 				<EnvField value={env} onChange={setEnv} />
-				<Button variant="primary" type="submit" disabled={!folder.trim() || !source}>폴더 가져오기</Button>
+				<Button variant="primary" type="submit" disabled={!folder.trim() || !source}>{t('폴더 가져오기', 'Import folder')}</Button>
 			</form>
 		</Card>
 	);
@@ -144,7 +167,14 @@ function PlanNote({ plan, error }: { plan: HubPlan | null; error: string }): Rea
 	return (
 		<div className="import-page__plan">
 			{lines.map((line) => <p key={line} className="muted">{line}</p>)}
-			{!enough && <Alert>디스크가 모자라요 (가져온 뒤 남겨 둘 여유 포함). "가져올 파일 수" 를 줄여요.</Alert>}
+			{!enough && (
+				<Alert>
+					{t(
+						'디스크가 모자라요 (가져온 뒤 남겨 둘 여유 포함). "가져올 파일 수" 를 줄여요.',
+						'Not enough disk (including the margin kept after import). Lower "Files to import".',
+					)}
+				</Alert>
+			)}
 		</div>
 	);
 }
@@ -190,13 +220,15 @@ export function HubCard({ imports }: { imports: Imports }): ReactElement
 		void imports.run(() => importHub(request));
 	};
 	return (
-		<Card title="공개 데이터셋">
+		<Card title={t('공개 데이터셋', 'Public dataset')}>
 			<p className="muted">
-				허깅페이스 저장소의 parquet 를 정답째(확정) 가져와요. 사람이 만든 정답만 넣어요. 라이선스는 저장소
-				카드를 보고 장부에 적어요. 열 이름이 맞지 않으면 받기 전에 있는 열을 알려줘요.
+				{t(
+					'허깅페이스 저장소의 parquet 를 정답째(확정) 가져와요. 사람이 만든 정답만 넣어요. 라이선스는 저장소 카드를 보고 장부에 적어요. 열 이름이 맞지 않으면 받기 전에 있는 열을 알려줘요.',
+					'Imports parquet files from a Hugging Face repository with their labels (confirmed). Use human-made labels only. Read the license on the repository card and record it in the ledger. If column names don\'t match, the columns found are listed before downloading.',
+				)}
 			</p>
 			<form className="import-page__form" onSubmit={submit}>
-				<Field label="저장소" hint="예: kresnik/zeroth_korean">
+				<Field label={t('저장소', 'Repository')} hint={t('예: kresnik/zeroth_korean', 'e.g. kresnik/zeroth_korean')}>
 					<input
 						value={repo}
 						spellCheck={false}
@@ -210,37 +242,46 @@ export function HubCard({ imports }: { imports: Imports }): ReactElement
 						onChange={(event) => setSplit(event.target.value)}
 					/>
 				</Field>
-				<Field label="가져올 파일 수" hint="비우면 전부. 테스트는 1~2개면 충분해요. 늘려서 다시 하면 이어서 가져와요">
+				<Field
+					label={t('가져올 파일 수', 'Files to import')}
+					hint={t('비우면 전부. 테스트는 1~2개면 충분해요. 늘려서 다시 하면 이어서 가져와요', 'Empty means all. 1–2 is enough to test. Raise it and run again to continue')}
+				>
 					<input
 						type="number"
 						min={0}
 						value={maxFiles}
-						placeholder="전부"
+						placeholder={t('전부', 'All')}
 						onChange={(event) => setMaxFiles(event.target.value)}
 					/>
 				</Field>
-				<Field label="정답 열" hint="비우면 text · sentence · transcription · transcripts 순서로 찾아요">
+				<Field
+					label={t('정답 열', 'Text column')}
+					hint={t('비우면 text · sentence · transcription · transcripts 순서로 찾아요', 'Empty tries text, sentence, transcription, transcripts in that order')}
+				>
 					<input
 						value={textColumn}
 						spellCheck={false}
-						placeholder="자동"
+						placeholder={t('자동', 'Auto')}
 						onChange={(event) => setTextColumn(event.target.value)}
 					/>
 				</Field>
-				<Field label="화자 열" hint="비우면 speaker_id · client_id 를 찾고, 없으면 파일마다 화자 하나로 봐요">
+				<Field
+					label={t('화자 열', 'Speaker column')}
+					hint={t('비우면 speaker_id · client_id 를 찾고, 없으면 파일마다 화자 하나로 봐요', 'Empty tries speaker_id, client_id; otherwise each file is one speaker')}
+				>
 					<input
 						value={speakerColumn}
 						spellCheck={false}
-						placeholder="자동"
+						placeholder={t('자동', 'Auto')}
 						onChange={(event) => setSpeakerColumn(event.target.value)}
 					/>
 				</Field>
 				<SourcePicker sources={others} value={source} onChange={setSource} />
 				<EnvField value={env} onChange={setEnv} />
 				<PlanNote plan={plan} error={planError} />
-				<Button type="button" disabled={!ready} onClick={showPlan}>용량 보기</Button>
+				<Button type="button" disabled={!ready} onClick={showPlan}>{t('용량 보기', 'Size')}</Button>
 				<Button variant="primary" type="submit" disabled={!ready || !source}>
-					저장소 가져오기
+					{t('저장소 가져오기', 'Import repository')}
 				</Button>
 			</form>
 		</Card>
@@ -251,10 +292,12 @@ export function HubCard({ imports }: { imports: Imports }): ReactElement
 export function TtsCard(): ReactElement
 {
 	return (
-		<Card title="TTS 합성 음성" aside={<Badge tone="neutral">준비 중</Badge>}>
+		<Card title={t('TTS 합성 음성', 'TTS synthetic speech')} aside={<Badge tone="neutral">{t('준비 중', 'Coming soon')}</Badge>}>
 			<p className="muted">
-				부족한 문장(숫자 · 용어)을 만들어 채워요. 학습 전용이고 평가셋에는 넣지 않아요.
-				합성 작업은 아직 없어서, 지금은 합성한 wav 폴더를 위의 폴더 가져오기로 tts 출처로 넣어요.
+				{t(
+					'부족한 문장(숫자 · 용어)을 만들어 채워요. 학습 전용이고 평가셋에는 넣지 않아요. 합성 작업은 아직 없어서, 지금은 합성한 wav 폴더를 위의 폴더 가져오기로 tts 출처로 넣어요.',
+					'Fills gaps (numbers, terms) with generated sentences. Training only, never in the eval set. There is no synthesis job yet, so import a folder of synthesized wav files above with a tts source.',
+				)}
 			</p>
 		</Card>
 	);

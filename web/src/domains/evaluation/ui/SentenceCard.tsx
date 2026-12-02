@@ -2,6 +2,7 @@ import './SentenceCard.css';
 
 import { type ReactElement, useState } from 'react';
 
+import { t } from '@/shared/i18n';
 import { Button, Card, Checkbox } from '@/shared/ui';
 
 import { useClipResults } from '../hooks/useClipResults';
@@ -17,7 +18,7 @@ function Hypothesis({ result }: { result: ClipResult | undefined }): ReactElemen
 	}
 	if (!result.ref && !result.hyp)
 	{
-		return <span className="muted">(말 없음)</span>;
+		return <span className="muted">{t('(말 없음)', '(no speech)')}</span>;
 	}
 	return (
 		<span>
@@ -37,7 +38,7 @@ function Hypothesis({ result }: { result: ClipResult | undefined }): ReactElemen
 
 function errorsText(result: ClipResult | undefined): string
 {
-	return result ? `틀린 글자 ${result.errors}` : '—';
+	return result ? t(`틀린 글자 ${result.errors}`, `${result.errors} wrong`) : '—';
 }
 
 /** 클립별 기록이 생기기 전 채점이면 다시 채점하는 버튼이에요. */
@@ -59,14 +60,19 @@ function SentenceList({ base, mine, onRescore, busy }: SentenceListProps): React
 	const clips = useClipResults(base.job ?? 0, mine.job ?? 0);
 	if (clips.error || !clips.base || !clips.mine)
 	{
-		return <p className="muted">{clips.error || '불러오는 중…'}</p>;
+		return <p className="muted">{clips.error || t('불러오는 중…', 'Loading…')}</p>;
 	}
 	if (clips.base.length === 0 || clips.mine.length === 0)
 	{
 		return (
 			<div className="sentences__empty">
-				<p className="muted">이 채점은 문장별 기록을 남기기 전에 했어요. dev 를 다시 채점하면 보여요.</p>
-				<Button size="sm" onClick={onRescore} disabled={busy}>문장별로 다시 채점</Button>
+				<p className="muted">
+					{t(
+						'이 채점은 문장별 기록을 남기기 전에 했어요. dev 를 다시 채점하면 보여요.',
+						'This scoring ran before per-sentence records existed. Score dev again to see them.',
+					)}
+				</p>
+				<Button size="sm" onClick={onRescore} disabled={busy}>{t('문장별로 다시 채점', 'Score again by sentence')}</Button>
 			</div>
 		);
 	}
@@ -75,21 +81,21 @@ function SentenceList({ base, mine, onRescore, busy }: SentenceListProps): React
 	return (
 		<>
 			<Checkbox
-				label="아직 틀리는 문장만"
+				label={t('아직 틀리는 문장만', 'Only sentences still wrong')}
 				checked={wrongOnly}
 				onChange={() => setWrongOnly(!wrongOnly)}
 			/>
 			<ul className="sentences">
 				{rows.map((row) => (
 					<li key={row.clip} className="sentences__row">
-						<span className="sentences__label">정답</span>
-						<span>{row.ref || <span className="muted">(말 없음)</span>}</span>
-						<span className="sentences__label">원본</span>
+						<span className="sentences__label">{t('정답', 'Reference')}</span>
+						<span>{row.ref || <span className="muted">{t('(말 없음)', '(no speech)')}</span>}</span>
+						<span className="sentences__label">{t('원본', 'Original')}</span>
 						<span className="sentences__text">
 							<Hypothesis result={row.base} />
 							<span className="sentences__count mono">{errorsText(row.base)}</span>
 						</span>
-						<span className="sentences__label sentences__label--mine">내 모델</span>
+						<span className="sentences__label sentences__label--mine">{t('내 모델', 'Yours')}</span>
 						<span className="sentences__text">
 							<Hypothesis result={row.mine} />
 							<span className="sentences__count mono">{errorsText(row.mine)}</span>
@@ -97,7 +103,7 @@ function SentenceList({ base, mine, onRescore, busy }: SentenceListProps): React
 					</li>
 				))}
 			</ul>
-			{rows.length === 0 && <p className="muted">내 모델이 틀리는 문장이 없어요.</p>}
+			{rows.length === 0 && <p className="muted">{t('내 모델이 틀리는 문장이 없어요.', 'Your model gets every sentence right.')}</p>}
 		</>
 	);
 }
@@ -112,10 +118,18 @@ interface SentenceCardProps extends RescoreProps
 export function SentenceCard({ base, mine, ...rescore }: SentenceCardProps): ReactElement
 {
 	return (
-		<Card title="문장별로 보기">
+		<Card title={t('문장별로 보기', 'By sentence')}>
 			<p className="sentences__lead">
-				채점과 같은 기준(규칙서로 정규화한 글자)이에요. <mark className="sentences__wrong">밑줄</mark>은
-				틀리거나 더 적은 글자, <del className="sentences__missing">취소선</del>은 빠뜨린 글자예요.
+				{t(
+					<>
+						채점과 같은 기준(규칙서로 정규화한 글자)이에요. <mark className="sentences__wrong">밑줄</mark>은
+						틀리거나 더 적은 글자, <del className="sentences__missing">취소선</del>은 빠뜨린 글자예요.
+					</>,
+					<>
+						Same basis as scoring (text normalized by the rulebook). <mark className="sentences__wrong">Underlines</mark>
+						{' '}mark wrong or extra characters, <del className="sentences__missing">strikethrough</del> missed ones.
+					</>,
+				)}
 			</p>
 			{base && mine
 				? (
@@ -126,7 +140,7 @@ export function SentenceCard({ base, mine, ...rescore }: SentenceCardProps): Rea
 						{...rescore}
 					/>
 				)
-				: <p className="muted">원본과 내 모델의 dev 채점이 끝나면 문장별로 보여줘요.</p>}
+				: <p className="muted">{t('원본과 내 모델의 dev 채점이 끝나면 문장별로 보여줘요.', 'Shown by sentence once dev scoring of the original and your model is done.')}</p>}
 		</Card>
 	);
 }

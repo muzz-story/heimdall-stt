@@ -1,18 +1,20 @@
+import { t } from '@/shared/i18n';
+
 import type { ChatReply, Message, Plan, PlanState } from './types';
 
-/** 작업 종류의 한국어 이름이에요. 모르는 종류는 그대로 보여줘요. */
+/** 작업 종류의 화면 이름이에요. 모르는 종류는 그대로 보여줘요. */
 const KIND_LABELS: Record<string, string> = {
-	import_hf: '공개 데이터 가져오기',
-	draft: 'AI 초안',
-	evalset: '평가셋 만들기',
-	dataset: '데이터셋 만들기',
-	bench: '예상 시간 재기',
-	train: '학습',
-	evaluate: '채점',
-	merge: 'LoRA 합치기',
-	convert: 'CT2 변환',
-	cloud_pack: '클라우드 패키지',
-	publish_pack: '공개 패키지',
+	import_hf: t('공개 데이터 가져오기', 'Import public data'),
+	draft: t('AI 초안', 'AI drafts'),
+	evalset: t('평가셋 만들기', 'Create eval set'),
+	dataset: t('데이터셋 만들기', 'Create dataset'),
+	bench: t('예상 시간 재기', 'Estimate time'),
+	train: t('학습', 'Train'),
+	evaluate: t('채점', 'Score'),
+	merge: t('LoRA 합치기', 'Merge LoRA'),
+	convert: t('CT2 변환', 'Convert to CT2'),
+	cloud_pack: t('클라우드 패키지', 'Cloud package'),
+	publish_pack: t('공개 패키지', 'Public package'),
 };
 
 export function kindLabel(kind: string): string
@@ -29,7 +31,8 @@ export function userMessage(text: string): Message
 /** 도우미 답을 대화 줄로 만들어요. 계획은 모두 아직 처리하지 않은 상태예요. */
 export function assistantMessage(reply: ChatReply): Message
 {
-	const text = reply.text.trim() || (reply.plans.length ? '이렇게 해 볼까요?' : '(답이 비어 있어요)');
+	const text = reply.text.trim()
+		|| (reply.plans.length ? t('이렇게 해 볼까요?', 'Shall we do this?') : t('(답이 비어 있어요)', '(empty reply)'));
 	return { role: 'assistant', text, plans: reply.plans, states: reply.plans.map(() => 'open'), dropped: reply.dropped };
 }
 
@@ -37,14 +40,16 @@ function stateText(state: PlanState): string
 {
 	if (state === 'open')
 	{
-		return '아직 안 정함';
+		return t('아직 안 정함', 'not decided yet');
 	}
-	return state === 'skipped' ? '사용자가 안 하기로 함' : `승인 · 작업 #${state} 줄 섬`;
+	return state === 'skipped'
+		? t('사용자가 안 하기로 함', 'the user declined')
+		: t(`승인 · 작업 #${state} 줄 섬`, `approved · job #${state} queued`);
 }
 
 function planLine(plan: Plan, state: PlanState): string
 {
-	return `- [계획 ${plan.kind}] ${plan.summary} (${stateText(state)})`;
+	return `- [${t('계획', 'plan')} ${plan.kind}] ${plan.summary} (${stateText(state)})`;
 }
 
 /**

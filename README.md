@@ -1,10 +1,10 @@
 # Heimdall STT
 
-음성 인식(STT) 모델을 **직접 파인튜닝해 보면서 배우는** GUI 툴이에요. 데이터 모으기부터 전사 검수 · 학습 · 채점 · 변환 · 서빙까지, 모델 하나를 만드는 전 과정을 웹 화면에서 단계별로 따라 해요. Whisper 를 바탕으로 해서 약 100개 언어로 학습할 수 있고, 화면 · 설명은 한국어예요 ([언어](#언어)).
+음성 인식(STT) 모델을 **직접 파인튜닝해 보면서 배우는** GUI 툴이에요. 데이터 모으기부터 전사 검수 · 학습 · 채점 · 변환 · 서빙까지, 모델 하나를 만드는 전 과정을 웹 화면에서 단계별로 따라 해요. Whisper 를 바탕으로 해서 약 100개 언어로 학습할 수 있고, 화면 · 설명은 한국어와 영어로 볼 수 있어요 ([언어](#언어)).
 
 [English](#english) · [MIT 라이선스](LICENSE) · [기여하기](CONTRIBUTING.md)
 
-![4단계 전사 · 검수: 클립을 듣고 정답을 고쳐 확정하는 화면](docs/images/4-review.png)
+![4단계 전사 · 검수: 클립을 듣고 정답을 고쳐 확정하는 화면](docs/images/ko/4-review.png)
 
 ## 왜 만들었나요
 
@@ -42,14 +42,14 @@ Heimdall STT 는 그 과정을 처음부터 끝까지 직접 해 보며 배울 �
 
 | | |
 |---|---|
-| ![1단계 환경 점검](docs/images/1-env.png) | ![2단계 데이터 가져오기](docs/images/2-import.png) |
+| ![1단계 환경 점검](docs/images/ko/1-env.png) | ![2단계 데이터 가져오기](docs/images/ko/2-import.png) |
 | **1 환경 점검** — GPU · VRAM 을 읽고 이 PC 에 맞는 학습 방법을 판정해요 | **2 데이터 가져오기** — 내 녹음 · 서버 폴더 · 공개 데이터셋을 출처와 함께 |
-| ![3단계 전처리](docs/images/3-preprocess.png) | ![6단계 모델 선택](docs/images/6-models.png) |
+| ![3단계 전처리](docs/images/ko/3-preprocess.png) | ![6단계 모델 선택](docs/images/ko/6-models.png) |
 | **3 전처리** — 16kHz 변환 · VAD 로 30초 이하 클립, 전후 요약 | **6 모델 선택** — 베이스 후보 · 이 PC 에서 되는지 · 학습 전 점수 |
-| ![설정: 학습 언어](docs/images/settings-language.png) | |
+| ![설정: 학습 언어](docs/images/ko/settings-language.png) | |
 | **설정** — 학습 언어(약 100개) · 도우미 · 외부 서비스 키 | |
 
-스크린샷의 음성 · 전사는 공개 데이터 [Zeroth Korean](https://huggingface.co/datasets/kresnik/zeroth_korean) (CC BY 4.0) 이에요.
+화면 언어는 상단바의 **KO | EN** 토글로 바꿔요. 영어 화면 스크린샷은 [English](#english) 쪽에 있어요. 스크린샷의 음성 · 전사는 공개 데이터 [Zeroth Korean](https://huggingface.co/datasets/kresnik/zeroth_korean) (CC BY 4.0) 이에요.
 
 ## 구조
 
@@ -111,10 +111,11 @@ heimdall-serve ~/stt-studio-data/models                                       # 
 
 ## 언어
 
+- 화면 언어: 상단바의 **KO | EN** 토글로 바꿔요. 이 브라우저에 기억하고, API 오류 메시지 · 사용 설명 · 기술 노트도 같이 바뀌어요.
 - 설정 화면의 **학습 언어**에서 Whisper 가 아는 약 100개 언어 중 하나를 골라요 (기본 한국어 `ko`). AI 초안 · 새 실험 · 공개 데이터 가져오기 · 바로 테스트가 그 언어를 써요.
 - 실험은 만들 때의 언어를 `config.yaml` 에 남기고, 채점 · 공개 패키지(모델 카드) · 불러 쓰는 코드는 그 실험의 언어를 따라가요. 언어를 바꿔도 이미 만든 실험은 그대로예요.
 - 명령줄에서는 학습 config 의 `language`, `heimdall eval --language`, `heimdall-data draft --language` · `import-hf --language`, 서빙 요청의 `language` 로 정해요.
-- 한국어에만 맞춘 부분: 화면 · 설명 글, 공개 데이터의 AI Hub 전사 표시 정리(한국어일 때만 해요), 정규화 규칙서 예시. 채점은 글자 단위 오류율(CER)만 내요. 영어처럼 띄어쓰기로 낱말을 나누는 언어는 보통 단어 오류율(WER)로 보는데, 아직 없어요.
+- 한국어에만 맞춘 부분: 공개 데이터의 AI Hub 전사 표시 정리(한국어일 때만 해요), 정규화 규칙서 예시, 명령줄 · 작업 로그 메시지, 코드 주석. 채점은 글자 단위 오류율(CER)만 내요. 영어처럼 띄어쓰기로 낱말을 나누는 언어는 보통 단어 오류율(WER)로 보는데, 아직 없어요.
 
 ## 데이터 원칙
 
@@ -139,9 +140,9 @@ heimdall-serve ~/stt-studio-data/models                                       # 
 
 # Heimdall STT (English)
 
-A GUI tool for **learning speech recognition (STT) by fine-tuning a model yourself**. From collecting data to transcript review, training, scoring, conversion and serving, you follow the whole process of building one model, step by step, in a web studio. Built on Whisper, it can train in about 100 languages; the UI and help are in Korean (see [Languages](#languages)).
+A GUI tool for **learning speech recognition (STT) by fine-tuning a model yourself**. From collecting data to transcript review, training, scoring, conversion and serving, you follow the whole process of building one model, step by step, in a web studio. Built on Whisper, it can train in about 100 languages; the UI and help come in Korean and English (see [Languages](#languages)).
 
-![Step 4, transcript review: listen to a clip, fix the text and confirm it](docs/images/4-review.png)
+![Step 4, transcript review: listen to a clip, fix the text and confirm it](docs/images/en/4-review.png)
 
 ## Why this project
 
@@ -154,7 +155,7 @@ Heimdall STT is a workbench for learning that process by doing it yourself, end 
 - **Build it with your own hands**: train on your own GPU, convert the result and use it right away through a transcription API. Experiments too heavy for your machine can be packed for cloud training.
 - **See behind the UI**: everything the UI does is also a CLI command, so once you are comfortable you can move to code and scripts.
 
-It started as a personal research project. No training data or trained model weights are included in this repository. The UI and code comments are in Korean.
+It started as a personal research project. No training data or trained model weights are included in this repository. Code comments are in Korean.
 
 ## What it does
 
@@ -177,14 +178,14 @@ Also: a job queue with GPU / CPU workers, experiment records (config, data, scor
 
 | | |
 |---|---|
-| ![Step 1, environment check](docs/images/1-env.png) | ![Step 2, import data](docs/images/2-import.png) |
+| ![Step 1, environment check](docs/images/en/1-env.png) | ![Step 2, import data](docs/images/en/2-import.png) |
 | **1 Environment** — reads the GPU and VRAM and tells you which training method fits this PC | **2 Import** — your recordings, server folders and public datasets, each with its source |
-| ![Step 3, preprocessing](docs/images/3-preprocess.png) | ![Step 6, model choice](docs/images/6-models.png) |
+| ![Step 3, preprocessing](docs/images/en/3-preprocess.png) | ![Step 6, model choice](docs/images/en/6-models.png) |
 | **3 Preprocess** — 16 kHz conversion, VAD clips of 30 s or less, before and after summary | **6 Model choice** — base candidates, whether they fit this PC, score before training |
-| ![Settings: training language](docs/images/settings-language.png) | |
+| ![Settings: training language](docs/images/en/settings-language.png) | |
 | **Settings** — training language (about 100), assistant, service keys | |
 
-The audio and transcripts in the screenshots come from the public [Zeroth Korean](https://huggingface.co/datasets/kresnik/zeroth_korean) dataset (CC BY 4.0).
+Switch the display language with the **KO | EN** toggle in the top bar; the Korean screenshots are in the Korean section above. The audio and transcripts in the screenshots come from the public [Zeroth Korean](https://huggingface.co/datasets/kresnik/zeroth_korean) dataset (CC BY 4.0).
 
 ## Layout
 
@@ -248,10 +249,11 @@ Config examples are in [`packages/core/examples`](packages/core/examples), and a
 
 ## Languages
 
-- Pick one of the roughly 100 languages Whisper knows under **학습 언어 (training language)** in Settings (default Korean, `ko`). AI drafts, new experiments, public dataset imports and quick tests use it.
+- Display language: switch with the **KO | EN** toggle in the top bar. The browser remembers it, and API error messages, help and tech notes switch too.
+- Pick one of the roughly 100 languages Whisper knows under **Training language** in Settings (default Korean, `ko`). AI drafts, new experiments, public dataset imports and quick tests use it.
 - Each experiment records its language in `config.yaml`, and scoring, the release package (model card) and the loading code follow that experiment's language. Changing the setting leaves existing experiments as they are.
 - On the command line, set it with `language` in the training config, `heimdall eval --language`, `heimdall-data draft --language` / `import-hf --language`, and `language` in serving requests.
-- Korean-only parts: the UI and help text, cleanup of AI Hub transcription marks in public data (done only for Korean), and the normalization rulebook example. Scoring reports character error rate (CER) only; languages that separate words with spaces, such as English, are usually scored by word error rate (WER), which is not there yet.
+- Korean-only parts: cleanup of AI Hub transcription marks in public data (done only for Korean), the normalization rulebook example, command-line and job log messages, and code comments. Scoring reports character error rate (CER) only; languages that separate words with spaces, such as English, are usually scored by word error rate (WER), which is not there yet.
 
 ## Data principles
 

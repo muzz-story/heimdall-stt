@@ -28,6 +28,7 @@ from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
 from heimdall.core.config import data_path
+from heimdall.core.i18n import LANG, t
 from heimdall.studio import __version__, audit, auth, reset
 from heimdall.studio.assistant import ProviderError
 from heimdall.studio.assistant import router as assistant_router
@@ -155,8 +156,11 @@ for error_type, status_code in [
 	app.add_exception_handler(error_type, _error(status_code))
 
 FIELD_RULES: Final = {
-	'name': '아이디는 영어 소문자 · 숫자 · . _ - 로 2~32자예요 (예: minsu)',
-	'password': '비밀번호는 10~200자예요',
+	'name': (
+		'아이디는 영어 소문자 · 숫자 · . _ - 로 2~32자예요 (예: minsu)',
+		'User names are 2–32 lowercase letters, digits, . _ - (e.g. minsu)',
+	),
+	'password': ('비밀번호는 10~200자예요', 'Passwords are 10–200 characters'),
 }
 """입력 모양이 틀렸을 때(422) 칸 이름 → 화면에 보일 규칙."""
 
@@ -168,9 +172,18 @@ def _invalid(_request: Request, error: Exception) -> Response:
 	"""
 	problems = error.errors() if isinstance(error, RequestValidationError) else []
 	if not problems:
-		return JSONResponse({'error': '입력 모양이 맞지 않아요'}, status_code=422)
+		return JSONResponse(
+			{'error': t('입력 모양이 맞지 않아요', 'The input has the wrong shape')},
+			status_code=422,
+		)
 	field = str(problems[0]['loc'][-1])
-	message = FIELD_RULES.get(field, f'{field} 값이 맞지 않아요 ({problems[0]["msg"]})')
+	problem = problems[0]['msg']
+	rule = FIELD_RULES.get(field)
+	message = (
+		t(*rule)
+		if rule
+		else t(f'{field} 값이 맞지 않아요 ({problem})', f'{field} is not valid ({problem})')
+	)
 	return JSONResponse({'error': message}, status_code=422)
 
 
@@ -187,6 +200,8 @@ async def check_token(
 	"""
 	if not request.url.path.startswith('/api'):
 		return _secured(await call_next(request))
+	# 화면 언어 쿠키를 따라 이 요청의 메시지 언어를 정해요 (로그인 확인 메시지부터)
+	LANG.set(request.cookies.get('heimdall_lang', 'ko'))
 	started = time.monotonic()
 	blocked = await run_in_threadpool(auth.guard, request)
 	if blocked is not None:
@@ -258,7 +273,7 @@ def _apple_gpu() -> list[dict]:
 	free = memory.available / 1024**3
 	return [
 		{
-			'name': f'{name or "Apple silicon"} (통합 메모리)',
+			'name': f'{name or "Apple silicon"} {t("(통합 메모리)", "(unified memory)")}',
 			'kind': 'mps',
 			'vram_gb': round(memory.total / 1024**3, 1),
 			'free_gb': round(free, 1),
@@ -380,9 +395,20 @@ def env() -> dict:
 def add_job(body: JobRequest) -> dict:
 	"""작업을 줄 세워요. test split 채점은 /api/evalsets/{이름}/open-test 로만 해요."""
 	if body.kind not in KINDS:
-		raise ValueError(f'없는 작업 종류예요: {body.kind}. 가능한 종류: {", ".join(KINDS)}')
+		kinds = ', '.join(KINDS)
+		raise ValueError(
+			t(
+				f'없는 작업 종류예요: {body.kind}. 가능한 종류: {kinds}',
+				f'Unknown job kind: {body.kind}. Known kinds: {kinds}',
+			)
+		)
 	if body.kind == 'evaluate' and body.input.get('split') == 'test':
-		raise ValueError('test split 은 /api/evalsets/{이름}/open-test 로 열어요')
+		raise ValueError(
+			t(
+				'test split 은 /api/evalsets/{이름}/open-test 로 열어요',
+				'Open the test split with /api/evalsets/{name}/open-test',
+			)
+		)
 	with connect() as conn:
 		return {'job': enqueue(conn, body.kind, body.input)}
 
@@ -418,7 +444,7 @@ def _job(job_id: int) -> dict:
 	with connect() as conn:
 		job = conn.execute('SELECT * FROM job WHERE id = %s', (job_id,)).fetchone()
 	if job is None:
-		raise LookupError(f'작업 {job_id} 이 없어요')
+		raise LookupError(t(f'작업 {job_id} 이 없어요', f'No job {job_id}'))
 	return job
 
 
@@ -544,7 +570,7 @@ def _experiment(conn: psycopg.Connection[DictRow], experiment_id: int) -> dict:
 	"""
 	row = conn.execute('SELECT * FROM experiment WHERE id = %s', (experiment_id,)).fetchone()
 	if row is None:
-		raise LookupError(f'실험 {experiment_id} 이 없어요')
+		raise LookupError(t(f'실험 {experiment_id} 이 없어요', f'No experiment {experiment_id}'))
 	return row
 
 

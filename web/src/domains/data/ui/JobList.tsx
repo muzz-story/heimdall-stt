@@ -2,6 +2,7 @@ import './JobList.css';
 
 import { type ReactElement, useState } from 'react';
 
+import { t } from '@/shared/i18n';
 import { Button, Card, JobStatusBadge, ProgressBar } from '@/shared/ui';
 
 import { deleteJob, retryJob } from '../api/pipelineApi';
@@ -27,14 +28,14 @@ function EndedActions({ job, run }: { job: ImportJob; run: Run }): ReactElement
 	const [sure, setSure] = useState(false);
 	return (
 		<span className="data-jobs__actions">
-			<Button size="sm" onClick={() => void run(() => retryJob(job.id))}>다시 하기</Button>
+			<Button size="sm" onClick={() => void run(() => retryJob(job.id))}>{t('다시 하기', 'Retry')}</Button>
 			<Button
 				size="sm"
 				variant="danger"
-				title="이 작업 줄과 로그를 지워요. 이미 가져온 녹음 · 클립은 남아요"
+				title={t('이 작업 줄과 로그를 지워요. 이미 가져온 녹음 · 클립은 남아요', 'Removes this job row and its log. Imported recordings and clips stay')}
 				onClick={() => (sure ? void run(() => deleteJob(job.id)) : setSure(true))}
 			>
-				{sure ? '정말 지워요' : '기록 지우기'}
+				{sure ? t('정말 지워요', 'Really delete') : t('기록 지우기', 'Clear')}
 			</Button>
 		</span>
 	);

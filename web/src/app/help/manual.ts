@@ -1,4 +1,7 @@
+import { lang } from '@/shared/i18n';
+
 import type { Route } from '../routes';
+import { MANUALS_EN } from './manual.en';
 
 /** 한 화면의 사용 설명이에요. 상단바 "사용 설명" 패널에 보여요. */
 export interface Manual
@@ -256,12 +259,13 @@ export const MANUALS: Readonly<Record<ManualKey, Manual>> = {
 	},
 };
 
-/** 지금 화면의 사용 설명이에요. 7단계의 새 실험 · 클라우드는 따로예요. */
+/** 지금 화면의 사용 설명이에요 (화면 언어로). 7단계의 새 실험 · 클라우드는 따로예요. */
 export function manualFor(route: Route, arg: string | undefined): Manual
 {
+	const manuals = lang === 'en' ? MANUALS_EN : MANUALS;
 	if (route === 'train' && (arg === 'new' || arg === 'cloud'))
 	{
-		return MANUALS[`train-${arg}`];
+		return manuals[`train-${arg}`];
 	}
-	return MANUALS[route];
+	return manuals[route];
 }

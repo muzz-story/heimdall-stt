@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n';
+
 import type { Segment, ServeModel } from './types';
 
 /** 화자 이름(SPEAKER_00 등)을 처음 나온 순서대로 화자 A · B · C … 로 바꿔요. */
@@ -8,7 +10,7 @@ export function speakerNames(segments: readonly Segment[]): Map<string, string>
 	{
 		if (speaker !== null && !names.has(speaker))
 		{
-			names.set(speaker, `화자 ${String.fromCodePoint(65 + (names.size % 26))}`);
+			names.set(speaker, `${t('화자', 'Speaker')} ${String.fromCodePoint(65 + (names.size % 26))}`);
 		}
 	}
 	return names;

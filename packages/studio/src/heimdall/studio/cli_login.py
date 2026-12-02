@@ -19,6 +19,7 @@ from typing import Final, Literal
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
+from heimdall.core.i18n import t
 from heimdall.studio.auth import require_admin
 
 Provider = Literal['anthropic', 'gemini']
@@ -31,10 +32,18 @@ COMMANDS: Final[dict[str, tuple[str, ...]]] = {
 """공급자 → 브라우저를 띄우지 않고 주소를 찍은 뒤 코드를 기다리는 로그인 명령."""
 
 INSTALL: Final = {
-	'anthropic': 'ant 명령이 없어요. 스튜디오 API 가 도는 곳에 설치해요'
-	' (Mac: brew install anthropics/tap/ant · Linux · WSL: README 참고)',
-	'gemini': 'gcloud 명령이 없어요. 스튜디오 API 가 도는 곳에 Google Cloud CLI 를 설치해요'
-	' (WSL 에는 Linux 용)',
+	'anthropic': (
+		'ant 명령이 없어요. 스튜디오 API 가 도는 곳에 설치해요'
+		' (Mac: brew install anthropics/tap/ant · Linux · WSL: README 참고)',
+		'No ant command. Install it where the studio API runs'
+		' (Mac: brew install anthropics/tap/ant · Linux, WSL: see the README)',
+	),
+	'gemini': (
+		'gcloud 명령이 없어요. 스튜디오 API 가 도는 곳에 Google Cloud CLI 를 설치해요'
+		' (WSL 에는 Linux 용)',
+		'No gcloud command. Install the Google Cloud CLI where the studio API runs'
+		' (the Linux one in WSL)',
+	),
 }
 """명령이 없을 때 알려줄 말."""
 
@@ -80,7 +89,7 @@ def _command(provider: str) -> list[str]:
 	path = shutil.which(name)
 	# WSL 에서 찾은 Windows 쪽 gcloud(/mnt/c/…)는 아주 느리고, 로그인 정보도 엉뚱한 곳에 둬요
 	if not path or path.startswith('/mnt/'):
-		raise LoginError(INSTALL[provider])
+		raise LoginError(t(*INSTALL[provider]))
 	return [path, *args]
 
 
@@ -135,7 +144,12 @@ def start(provider: str) -> str:
 	threading.Thread(target=_read, args=(run,), daemon=True).start()
 	if not run.found.wait(URL_SECONDS) or not run.url:
 		_stop(run)
-		raise LoginError(f'로그인 주소가 나오지 않았어요: {_last_line(run.text)}')
+		raise LoginError(
+			t(
+				f'로그인 주소가 나오지 않았어요: {_last_line(run.text)}',
+				f'No sign-in address came out: {_last_line(run.text)}',
+			)
+		)
 	with _lock:
 		_runs[provider] = run
 	timer = threading.Timer(PENDING_SECONDS, _expire, args=(provider, run))
@@ -153,7 +167,12 @@ def finish(provider: str, code: str) -> None:
 	with _lock:
 		run = _runs.pop(provider, None)
 	if run is None or run.proc.poll() is not None:
-		raise LoginError('기다리는 로그인이 없어요. 로그인을 다시 시작해 주세요')
+		raise LoginError(
+			t(
+				'기다리는 로그인이 없어요. 로그인을 다시 시작해 주세요',
+				'No sign-in is waiting. Start signing in again',
+			)
+		)
 	stdin = run.proc.stdin
 	assert stdin is not None
 	try:
@@ -162,9 +181,19 @@ def finish(provider: str, code: str) -> None:
 		run.proc.wait(FINISH_SECONDS)
 	except (OSError, subprocess.TimeoutExpired) as e:
 		_stop(run)
-		raise LoginError('로그인을 끝내지 못했어요. 다시 시작해 주세요') from e
+		raise LoginError(
+			t(
+				'로그인을 끝내지 못했어요. 다시 시작해 주세요',
+				"Couldn't finish signing in. Start again",
+			)
+		) from e
 	if run.proc.returncode != 0:
-		raise LoginError(f'로그인하지 못했어요: {_last_line(run.text)}')
+		raise LoginError(
+			t(
+				f'로그인하지 못했어요: {_last_line(run.text)}',
+				f"Couldn't sign in: {_last_line(run.text)}",
+			)
+		)
 
 
 router = APIRouter(prefix='/api/assistant', dependencies=[Depends(require_admin)])

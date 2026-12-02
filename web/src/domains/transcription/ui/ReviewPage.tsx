@@ -2,6 +2,7 @@ import './ReviewPage.css';
 
 import { type ReactElement, useCallback, useState } from 'react';
 
+import { t } from '@/shared/i18n';
 import { Card, PageHeader } from '@/shared/ui';
 
 import { useClipCounts } from '../hooks/useClipCounts';
@@ -43,8 +44,12 @@ export function ReviewPage(): ReactElement
 
 	return (
 		<div className="review-page">
-			<PageHeader step={4} title="전사 · 검수" aside={<ReviewProgress counts={counts} />}>
-				AI 가 초안을 쓰고, 나는 고치기만 해요. <LowWord>주황 밑줄</LowWord>은 AI 가 자신 없는 낱말이에요.
+			<PageHeader step={4} title={t('전사 · 검수', 'Transcribe · review')} aside={<ReviewProgress counts={counts} />}>
+				{t(
+					<>AI 가 초안을 쓰고, 나는 고치기만 해요. <LowWord>주황 밑줄</LowWord>은 AI 가 자신 없는 낱말이에요.</>,
+					<>The AI writes a draft; you only fix it. <LowWord>Orange
+						underlines</LowWord> mark words the AI is unsure of.</>,
+				)}
 			</PageHeader>
 			<div className="review-page__body">
 				<ClipList
@@ -60,8 +65,8 @@ export function ReviewPage(): ReactElement
 				/>
 				{clip
 					? <ClipEditor key={clip.id} clipId={clip.id} onSaved={saved} onMove={move} />
-					: <Card label="편집기"><p className="muted">고를 클립이 없어요.</p></Card>}
-				<aside className="review-page__side" aria-label="규칙서와 기술 노트">
+					: <Card label={t('편집기', 'Editor')}><p className="muted">{t('고를 클립이 없어요.', 'No clip to pick.')}</p></Card>}
+				<aside className="review-page__side" aria-label={t('규칙서와 기술 노트', 'Rulebook and tech notes')}>
 					<RulebookCard />
 					<ReviewNotes />
 				</aside>

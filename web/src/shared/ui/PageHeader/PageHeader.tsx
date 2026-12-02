@@ -2,6 +2,8 @@ import './PageHeader.css';
 
 import type { ReactElement, ReactNode } from 'react';
 
+import { t } from '../../i18n';
+
 export interface PageHeaderProps
 {
 	/** 파이프라인 단계 번호. 단계가 아닌 화면은 이름("연구 노트")을 써요. */
@@ -19,7 +21,7 @@ export function PageHeader({ step, title, children, aside }: PageHeaderProps): R
 	return (
 		<header className="page-header">
 			<div className="page-header__text">
-				<p className="page-header__step">{typeof step === 'number' ? `${step}단계` : step}</p>
+				<p className="page-header__step">{typeof step === 'number' ? t(`${step}단계`, `Step ${step}`) : step}</p>
 				<h1 className="page-header__title">{title}</h1>
 				<p className="page-header__lead">{children}</p>
 			</div>

@@ -1,6 +1,7 @@
 import { type ReactElement, useEffect, useState } from 'react';
 
 import { errorText } from '@/shared/api/http';
+import { t } from '@/shared/i18n';
 import { Alert, Button, Card, Field } from '@/shared/ui';
 
 import { fetchLanguage, saveLanguage } from '../api/settingsApi';
@@ -36,13 +37,15 @@ export function LanguageCard(): ReactElement
 	};
 	const choices = [...(setting?.choices ?? [])].sort((a, b) => a.name.localeCompare(b.name));
 	return (
-		<Card title="학습 언어" aside={<span className="mono">{setting?.language ?? ''}</span>}>
+		<Card title={t('학습 언어', 'Training language')} aside={<span className="mono">{setting?.language ?? ''}</span>}>
 			<p className="muted">
-				AI 초안 · 새 실험 · 공개 데이터 가져오기 · 바로 테스트가 이 언어를 써요. 실험은 만들 때의 언어를 config.yaml 에
-				남기고, 채점은 그 실험의 언어로 해요. 이미 만든 실험은 바꿔도 그대로예요.
+				{t(
+					'AI 초안 · 새 실험 · 공개 데이터 가져오기 · 바로 테스트가 이 언어를 써요. 실험은 만들 때의 언어를 config.yaml 에 남기고, 채점은 그 실험의 언어로 해요. 이미 만든 실험은 바꿔도 그대로예요.',
+					'AI drafts, new experiments, public data import and quick test use this language. Each experiment keeps its language in config.yaml and is scored in it. Existing experiments stay as they are.',
+				)}
 			</p>
 			<div className="settings-page__form">
-				<Field label="언어">
+				<Field label={t('언어', 'Language')}>
 					<select
 						value={picked}
 						onChange={(event) =>
@@ -59,15 +62,18 @@ export function LanguageCard(): ReactElement
 					</select>
 				</Field>
 				<Button variant="primary" disabled={!setting || picked === setting.language} onClick={save}>
-					저장
+					{t('저장', 'Save')}
 				</Button>
 			</div>
 			{picked && picked !== 'ko' && (
 				<p className="muted settings-page__warning">
-					한국어가 아니면 공개 데이터의 AI Hub 전사 표시 정리는 하지 않아요. 채점은 글자 단위 오류율(CER)이에요.
+					{t(
+						'한국어가 아니면 공개 데이터의 AI Hub 전사 표시 정리는 하지 않아요. 채점은 글자 단위 오류율(CER)이에요.',
+						'For languages other than Korean, AI Hub transcript marks in public data are not cleaned. Scoring is the character error rate (CER).',
+					)}
 				</p>
 			)}
-			{saved && <Alert tone="info">저장했어요.</Alert>}
+			{saved && <Alert tone="info">{t('저장했어요.', 'Saved.')}</Alert>}
 			{error && <Alert>{error}</Alert>}
 		</Card>
 	);

@@ -31,6 +31,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, ValidationError
 
 from heimdall.core.config import data_path
+from heimdall.core.i18n import t
 from heimdall.studio import oauth
 from heimdall.studio.auth import require_admin
 from heimdall.studio.db import connect
@@ -122,8 +123,14 @@ GUIDE: Final = """너는 Heimdall STT 스튜디오의 도우미야.
 
 
 _AUTH_HINT: Final = {
-	'key': '키가 맞지 않아요. 설정에서 다시 넣어 주세요',
-	'oauth': '로그인이 끝났거나 권한이 없어요. 설정에서 다시 로그인해 주세요',
+	'key': (
+		'키가 맞지 않아요. 설정에서 다시 넣어 주세요',
+		'The key is wrong. Enter it again in Settings',
+	),
+	'oauth': (
+		'로그인이 끝났거나 권한이 없어요. 설정에서 다시 로그인해 주세요',
+		'The sign-in expired or lacks permission. Sign in again in Settings',
+	),
 }
 """인증이 거절됐을 때 알려줄 말 (로그인 방법마다)."""
 
@@ -202,11 +209,16 @@ def _ask_claude(choice: Choice, secret: str | None, system: str, turns: Turns) -
 			fallbacks='default' if fallback else anthropic.omit,
 		)
 	except anthropic.AuthenticationError as e:
-		raise ProviderError(f'Anthropic {_AUTH_HINT[choice.auth]}') from e
+		raise ProviderError(f'Anthropic {t(*_AUTH_HINT[choice.auth])}') from e
 	except anthropic.APIError as e:
 		raise ProviderError(f'Anthropic: {e.message}') from e
 	if reply.stop_reason == 'refusal':
-		return Answer('이 요청에는 답하지 않을게요. 다르게 물어봐 주세요.')
+		return Answer(
+			t(
+				'이 요청에는 답하지 않을게요. 다르게 물어봐 주세요.',
+				"I won't answer this request. Please ask differently.",
+			)
+		)
 	text = ''.join(block.text for block in reply.content if block.type == 'text')
 	calls = [
 		dict(block.input)
@@ -230,7 +242,12 @@ def _openai_reply(client: openai.OpenAI, plan: bool, **request: object) -> Respo
 		if event.type == 'response.completed':
 			final = event.response
 	if final is None:
-		raise ProviderError('OpenAI 답이 끝까지 오지 않았어요. 다시 물어봐 주세요')
+		raise ProviderError(
+			t(
+				'OpenAI 답이 끝까지 오지 않았어요. 다시 물어봐 주세요',
+				"OpenAI's answer didn't arrive in full. Please ask again",
+			)
+		)
 	return final
 
 
@@ -252,7 +269,7 @@ def _ask_openai(choice: Choice, secret: str | None, system: str, turns: Turns) -
 			client, plan, model=choice.model, instructions=system, input=history, tools=[tool]
 		)
 	except openai.AuthenticationError as e:
-		raise ProviderError(f'OpenAI {_AUTH_HINT[choice.auth]}') from e
+		raise ProviderError(f'OpenAI {t(*_AUTH_HINT[choice.auth])}') from e
 	except openai.APIError as e:
 		raise ProviderError(f'OpenAI: {e.message}') from e
 	calls = [
@@ -291,7 +308,7 @@ def _ask_gemini(choice: Choice, secret: str | None, system: str, turns: Turns) -
 			model=choice.model, contents=contents, config=config
 		)
 	except GoogleAuthError as e:
-		raise ProviderError(f'Gemini {_AUTH_HINT[choice.auth]}') from e
+		raise ProviderError(f'Gemini {t(*_AUTH_HINT[choice.auth])}') from e
 	except genai.errors.APIError as e:
 		raise ProviderError(f'Gemini: {e.message or e.status}') from e
 	candidate = reply.candidates[0] if reply.candidates else None
@@ -325,16 +342,27 @@ def _ant_status() -> dict:
 		return {
 			'ready': False,
 			'signed_in': False,
-			'detail': 'ant 명령이 없어요. 스튜디오 API 가 도는 곳에 설치해요',
+			'detail': t(
+				'ant 명령이 없어요. 스튜디오 API 가 도는 곳에 설치해요',
+				'No ant command. Install it where the studio API runs',
+			),
 		}
 	try:
 		out = subprocess.run(
 			[ant, 'auth', 'status'], capture_output=True, text=True, timeout=10, check=False
 		).stdout
 	except (OSError, subprocess.SubprocessError):
-		return {'ready': False, 'signed_in': False, 'detail': 'ant auth status 를 읽지 못했어요'}
+		return {
+			'ready': False,
+			'signed_in': False,
+			'detail': t('ant auth status 를 읽지 못했어요', "Couldn't read ant auth status"),
+		}
 	signed = any('(active)' in line and 'Profile' in line for line in out.splitlines())
-	detail = '로그인돼 있어요 (ant)' if signed else '로그인해요 (Anthropic Console 계정)'
+	detail = (
+		t('로그인돼 있어요 (ant)', 'Signed in (ant)')
+		if signed
+		else t('로그인해요 (Anthropic Console 계정)', 'Sign in (Anthropic Console account)')
+	)
 	return {'ready': signed, 'signed_in': signed, 'detail': detail}
 
 
@@ -354,18 +382,24 @@ def _adc_status(project: str) -> dict:
 		return {
 			'ready': False,
 			'signed_in': False,
-			'detail': '로그인해요 (Google 계정)',
+			'detail': t('로그인해요 (Google 계정)', 'Sign in (Google account)'),
 		}
 	if not project:
 		return {
 			'ready': False,
 			'signed_in': True,
-			'detail': 'Google Cloud 프로젝트 id 를 넣어요 (Vertex AI 사용)',
+			'detail': t(
+				'Google Cloud 프로젝트 id 를 넣어요 (Vertex AI 사용)',
+				'Enter a Google Cloud project id (uses Vertex AI)',
+			),
 		}
 	return {
 		'ready': True,
 		'signed_in': True,
-		'detail': f'로그인돼 있어요 (gcloud · 프로젝트 {project})',
+		'detail': t(
+			f'로그인돼 있어요 (gcloud · 프로젝트 {project})',
+			f'Signed in (gcloud · project {project})',
+		),
 	}
 
 
@@ -376,18 +410,26 @@ def _chatgpt_status() -> dict:
 		return {
 			'ready': False,
 			'signed_in': False,
-			'detail': 'ChatGPT 로 로그인해요 (Plus · Pro 플랜)',
+			'detail': t(
+				'ChatGPT 로 로그인해요 (Plus · Pro 플랜)', 'Sign in with ChatGPT (Plus or Pro plan)'
+			),
 		}
 	if not state['plan']:
 		return {
 			'ready': False,
 			'signed_in': True,
-			'detail': '플랜 사용을 승인하지 않았어요. 다시 로그인해요',
+			'detail': t(
+				'플랜 사용을 승인하지 않았어요. 다시 로그인해요',
+				'Plan use was not approved. Sign in again',
+			),
 		}
 	return {
 		'ready': True,
 		'signed_in': True,
-		'detail': f'로그인돼 있어요 ({state["email"] or "ChatGPT"})',
+		'detail': t(
+			f'로그인돼 있어요 ({state["email"] or "ChatGPT"})',
+			f'Signed in ({state["email"] or "ChatGPT"})',
+		),
 	}
 
 
@@ -410,7 +452,10 @@ def _credential(choice: Choice) -> str | None:
 	if choice.auth == 'key':
 		key = key_env().get(PROVIDERS[choice.provider].key)
 		if not key:
-			raise LookupError(f'설정에서 {PROVIDERS[choice.provider].label} 키를 넣어 주세요')
+			label = PROVIDERS[choice.provider].label
+			raise LookupError(
+				t(f'설정에서 {label} 키를 넣어 주세요', f'Enter the {label} key in Settings')
+			)
 		return key
 	if choice.provider == 'openai':
 		try:
@@ -418,7 +463,12 @@ def _credential(choice: Choice) -> str | None:
 		except oauth.SignInError as e:
 			raise ProviderError(str(e)) from e
 	if choice.provider == 'gemini' and not choice.project:
-		raise LookupError('설정에서 Google Cloud 프로젝트 id 를 넣어 주세요 (Vertex AI)')
+		raise LookupError(
+			t(
+				'설정에서 Google Cloud 프로젝트 id 를 넣어 주세요 (Vertex AI)',
+				'Enter a Google Cloud project id in Settings (Vertex AI)',
+			)
+		)
 	return None
 
 
@@ -484,10 +534,20 @@ def _plans(calls: list[dict]) -> tuple[list[dict], list[str]]:
 		kind = str(call.get('kind', ''))
 		try:
 			if kind not in PROPOSABLE:
-				raise ValueError(f'도우미가 낼 수 없는 작업이에요: {kind}')
+				raise ValueError(
+					t(
+						f'도우미가 낼 수 없는 작업이에요: {kind}',
+						f'The assistant cannot propose this job: {kind}',
+					)
+				)
 			data = KINDS[kind].input.model_validate(call.get('input') or {}).model_dump(mode='json')
 			if kind == 'evaluate' and data.get('split') == 'test':
-				raise ValueError('test 채점은 평가 화면에서 직접 열어요')
+				raise ValueError(
+					t(
+						'test 채점은 평가 화면에서 직접 열어요',
+						'Open test scoring yourself on the evaluation screen',
+					)
+				)
 		except (ValueError, ValidationError) as e:
 			dropped.append(f'{kind}: {e}'.splitlines()[0][:200])
 			continue
@@ -549,12 +609,20 @@ def chat(body: ChatRequest) -> dict:
 	"""
 	turns = body.messages
 	if turns[0].role != 'user' or turns[-1].role != 'user':
-		raise ValueError('대화는 사용자 줄로 시작하고 끝나야 해요')
+		raise ValueError(
+			t(
+				'대화는 사용자 줄로 시작하고 끝나야 해요',
+				'The conversation must start and end with a user turn',
+			)
+		)
 	choice = load_choice()
 	secret = _credential(choice)
 	# 지금 상태를 붙이면 화면 입력 길이 제한을 넘을 수 있어서 검사 없이 만들어요
 	last = ChatTurn.model_construct(
-		role='user', text=f'[지금 상태]\n{snapshot(body.screen)}\n\n{turns[-1].text}'
+		role='user',
+		# 시스템 안내는 한국어라, 화면이 영어면 답과 계획도 영어로 달라고 덧붙여요
+		text=f'[지금 상태]\n{snapshot(body.screen)}\n\n{turns[-1].text}'
+		+ t('', '\n\n[Reply in English, and write plan summaries in English.]'),
 	)
 	answer = ASK[choice.provider](choice, secret, guide(), [*turns[:-1], last])
 	plans, dropped = _plans(answer.calls)

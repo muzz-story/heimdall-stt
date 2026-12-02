@@ -1,5 +1,7 @@
 // 스튜디오 API(/api) 를 부르는 공통 HTTP 함수예요. 도메인의 api/ 가 이것으로 엔드포인트를 불러요.
 
+import { t } from '../i18n';
+
 /** API 가 4xx · 5xx 로 답했을 때 던지는 오류예요. message 는 API 가 준 한국어 설명이에요. */
 export class ApiError extends Error
 {
@@ -18,7 +20,7 @@ function errorMessage(body: unknown, status: number): string
 	{
 		return String(body.error);
 	}
-	return `요청이 실패했어요 (${status})`;
+	return t(`요청이 실패했어요 (${status})`, `Request failed (${status})`);
 }
 
 /** /api 아래 경로를 불러 JSON 을 돌려줘요. 실패하면 ApiError 를 던져요. */

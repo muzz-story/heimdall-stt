@@ -37,6 +37,13 @@
 }
 .top-bar__off:hover { color: var(--color-warning-text); text-decoration: underline; }
 .top-bar__toggle[aria-pressed='true'] { background: var(--color-header-chip-bg); color: var(--color-header-chip-text); }
+/* 화면 언어 토글: 두 칸을 붙여 한 덩어리로 보여요 */
+.top-bar__lang { display: flex; }
+.top-bar__lang .top-bar__toggle { padding: 0 10px; border-radius: 0; font-weight: 600; }
+.top-bar__lang .top-bar__toggle + .top-bar__toggle { margin-left: -1px; }
+.top-bar__lang .top-bar__toggle:first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
+.top-bar__lang .top-bar__toggle:last-child { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+.top-bar__lang .top-bar__toggle[aria-pressed='true'] { background: var(--color-surface); color: var(--color-header); cursor: default; }
 
 .app-layout { display: flex; flex: 1; flex-wrap: wrap; align-items: stretch; }
 .app-layout__work {

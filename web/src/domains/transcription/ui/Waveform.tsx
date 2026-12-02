@@ -1,5 +1,6 @@
 import { type MouseEvent, type ReactElement, type RefObject, useEffect, useRef, useState } from 'react';
 
+import { t } from '@/shared/i18n';
 import { cssVar } from '@/shared/lib/cssVar';
 
 interface WaveformProps
@@ -111,7 +112,7 @@ export function Waveform({ url, audio }: WaveformProps): ReactElement
 			width={1200}
 			height={88}
 			onClick={onClick}
-			aria-label="파형. 누르면 그 위치로 옮겨요"
+			aria-label={t('파형. 누르면 그 위치로 옮겨요', 'Waveform. Click to jump there')}
 		/>
 	);
 }

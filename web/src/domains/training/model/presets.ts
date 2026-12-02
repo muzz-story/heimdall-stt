@@ -1,3 +1,5 @@
+
+import { t } from '@/shared/i18n';
 // 실험 만들기 규칙이에요: 프리셋 → 학습 설정, 부모 실험과 바꾼 것 세기.
 
 export type Method = 'full' | 'decoder' | 'lora';
@@ -40,18 +42,22 @@ export interface Preset
 
 export const PRESETS: readonly Preset[] = [
 	{
-		method: 'decoder', name: '가볍게', what: '디코더만 학습', recommended: false,
-		gain: '용어 · 숫자 표기 · 띄어쓰기가 좋아져요', memory: 'VRAM 가장 적게',
+		method: 'decoder', name: t('가볍게', 'Light'), what: t('디코더만 학습', 'Decoder only'), recommended: false,
+		gain: t('용어 · 숫자 표기 · 띄어쓰기가 좋아져요', 'Better terms, number notation and spacing'),
+		memory: t('VRAM 가장 적게', 'Least VRAM'),
 		values: { learning_rate: 1e-5, batch_size: 4, grad_accum: 4 },
 	},
 	{
-		method: 'lora', name: '균형', what: '인코더 + 디코더 LoRA (r=16)', recommended: true,
-		gain: '사투리 · 전화 음질까지 좋아져요', memory: 'turbo 는 이 PC 에서 빠듯해요',
+		method: 'lora', name: t('균형', 'Balanced'), what: t('인코더 + 디코더 LoRA (r=16)', 'Encoder + decoder LoRA (r=16)'),
+		recommended: true,
+		gain: t('사투리 · 전화 음질까지 좋아져요', 'Improves dialects and phone audio too'),
+		memory: t('turbo 는 이 PC 에서 빠듯해요', 'turbo is tight on this PC'),
 		values: { learning_rate: 1e-4, batch_size: 1, grad_accum: 16 },
 	},
 	{
-		method: 'full', name: '최대', what: '전체 학습', recommended: false,
-		gain: '가장 큰 개선, 데이터가 많을 때', memory: 'small 까지만 이 PC 에서 돼요',
+		method: 'full', name: t('최대', 'Full'), what: t('전체 학습', 'Full fine-tuning'), recommended: false,
+		gain: t('가장 큰 개선, 데이터가 많을 때', 'Biggest gain, with plenty of data'),
+		memory: t('small 까지만 이 PC 에서 돼요', 'Up to small on this PC'),
 		values: { learning_rate: 1e-5, batch_size: 16, grad_accum: 1 },
 	},
 ];
@@ -149,13 +155,13 @@ export function settingChips(settings: Settings): string[]
 	const { augment } = settings;
 	return [
 		'bf16',
-		settings.method === 'lora' ? `LoRA r=${settings.lora.r}` : `${settings.method} 학습`,
-		`batch ${settings.batch_size} × 누적 ${settings.grad_accum}`,
+		settings.method === 'lora' ? `LoRA r=${settings.lora.r}` : t(`${settings.method} 학습`, `${settings.method} training`),
+		`batch ${settings.batch_size} × ${t('누적', 'accum')} ${settings.grad_accum}`,
 		`lr ${settings.learning_rate}`,
 		`epoch ${settings.epochs}`,
 		...(augment.spec_augment ? ['SpecAugment'] : []),
-		...(augment.speed ? [`속도 ${augment.speed[0]}~${augment.speed[1]}`] : []),
-		...(augment.noise ? ['잡음 섞기'] : []),
-		...(augment.phone > 0 ? [`전화 음질 ${augment.phone}`] : []),
+		...(augment.speed ? [`${t('속도', 'speed')} ${augment.speed[0]}~${augment.speed[1]}`] : []),
+		...(augment.noise ? [t('잡음 섞기', 'noise mix')] : []),
+		...(augment.phone > 0 ? [`${t('전화 음질', 'phone quality')} ${augment.phone}`] : []),
 	];
 }

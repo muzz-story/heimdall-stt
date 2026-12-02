@@ -3,6 +3,7 @@ import './JobSide.css';
 import type { ReactElement } from 'react';
 
 import type { Env } from '@/domains/environment';
+import { t } from '@/shared/i18n';
 import { formatPercent } from '@/shared/lib/format';
 import { ProgressBar } from '@/shared/ui';
 
@@ -34,16 +35,16 @@ export function GpuNow({ gpus }: { gpus: GpuUsage[] }): ReactElement | null
 	return (
 		<div className="job-side__block">
 			<p className="job-side__head">
-				<strong>GPU 지금</strong>
+				<strong>{t('GPU 지금', 'GPU now')}</strong>
 				<span className="mono">{util.toFixed(0)}%</span>
 			</p>
-			<ProgressBar value={util} max={100} label="GPU 사용률" />
+			<ProgressBar value={util} max={100} label={t('GPU 사용률', 'GPU use')} />
 			<p className="job-side__head">
-				<span>메모리 (GPU 전체)</span>
+				<span>{t('메모리 (GPU 전체)', 'Memory (whole GPU)')}</span>
 				<span className="mono">{used.toFixed(1)} / {total.toFixed(1)} GB</span>
 			</p>
-			<ProgressBar value={used} max={total} label="GPU 메모리" tone={used > total * 0.9 ? 'warning' : 'success'} />
-			<p className="job-side__hint">{gpu.name}{gpuExtra(gpu)} · 5초마다 다시 재요</p>
+			<ProgressBar value={used} max={total} label={t('GPU 메모리', 'GPU memory')} tone={used > total * 0.9 ? 'warning' : 'success'} />
+			<p className="job-side__hint">{gpu.name}{gpuExtra(gpu)} · {t('5초마다 다시 재요', 'measured every 5 s')}</p>
 		</div>
 	);
 }
@@ -56,12 +57,15 @@ export function VramMeter({ rows, env }: { rows: Progress[]; env: Env | null }):
 	return (
 		<div className="job-side__block">
 			<p className="job-side__head">
-				<strong>VRAM 최고치</strong>
+				<strong>{t('VRAM 최고치', 'Peak VRAM')}</strong>
 				<span className="mono">{used.toFixed(1)} / {total ? total.toFixed(1) : '?'} GB</span>
 			</p>
-			<ProgressBar value={used} max={total} label="VRAM 최고치" tone={used > total * 0.9 ? 'warning' : 'success'} />
+			<ProgressBar value={used} max={total} label={t('VRAM 최고치', 'Peak VRAM')} tone={used > total * 0.9 ? 'warning' : 'success'} />
 			<p className="job-side__hint">
-				모자라면 배치를 반으로 줄이고 누적을 두 배로 해서 마지막 체크포인트부터 다시 해요.
+				{t(
+					'모자라면 배치를 반으로 줄이고 누적을 두 배로 해서 마지막 체크포인트부터 다시 해요.',
+					'If memory runs out, the batch is halved, accumulation doubled, and training resumes from the last checkpoint.',
+				)}
 			</p>
 		</div>
 	);
@@ -73,8 +77,10 @@ export function CheckpointList({ rows }: { rows: Progress[] }): ReactElement
 	const points = checkpoints(rows);
 	return (
 		<div className="job-side__block">
-			<p className="job-side__head"><strong>체크포인트</strong></p>
-			{points.length === 0 && <p className="muted">[측정 후 표시] 에폭마다 dev 평가셋으로 채점해요.</p>}
+			<p className="job-side__head"><strong>{t('체크포인트', 'Checkpoints')}</strong></p>
+			{points.length === 0 && (
+				<p className="muted">{t('[측정 후 표시] 에폭마다 dev 평가셋으로 채점해요.', '[shown once measured] Scored on dev every epoch.')}</p>
+			)}
 			<ul className="job-side__list">
 				{points.map((point) => (
 					<li key={point.step} className={point.best ? 'job-side__best' : undefined}>
@@ -84,7 +90,7 @@ export function CheckpointList({ rows }: { rows: Progress[] }): ReactElement
 								: `epoch ${point.epoch.toFixed(2)}`}
 						</span>
 						<span>
-							CER {formatPercent(point.cer)}{point.best && ' · 최고 (final)'}
+							CER {formatPercent(point.cer)}{point.best && t(' · 최고 (final)', ' · best (final)')}
 						</span>
 					</li>
 				))}

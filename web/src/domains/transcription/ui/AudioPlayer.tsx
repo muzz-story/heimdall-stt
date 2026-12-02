@@ -2,6 +2,7 @@ import './AudioPlayer.css';
 
 import { type ReactElement, type RefObject, type SyntheticEvent, useEffect, useState } from 'react';
 
+import { t } from '@/shared/i18n';
 import { formatClock } from '@/shared/lib/format';
 import { ChipGroup, ToggleChip } from '@/shared/ui';
 
@@ -67,7 +68,7 @@ export function AudioPlayer({ url, audio }: AudioPlayerProps): ReactElement
 				<button
 					type="button"
 					className="audio-player__play"
-					aria-label={playing ? '일시정지' : '재생'}
+					aria-label={playing ? t('일시정지', 'Pause') : t('재생', 'Play')}
 					onClick={() => togglePlay(audio.current)}
 				>
 					<PlayIcon playing={playing} />
@@ -75,7 +76,7 @@ export function AudioPlayer({ url, audio }: AudioPlayerProps): ReactElement
 				<span className="audio-player__time mono">
 					{formatClock(time.now)} / {formatClock(time.total)}
 				</span>
-				<ChipGroup label="재생 속도 · 반복">
+				<ChipGroup label={t('재생 속도 · 반복', 'Speed · repeat')}>
 					{RATES.map((value) => (
 						<ToggleChip
 							key={value}
@@ -85,7 +86,7 @@ export function AudioPlayer({ url, audio }: AudioPlayerProps): ReactElement
 							{value}×
 						</ToggleChip>
 					))}
-					<ToggleChip pressed={loop} onClick={() => setLoop(!loop)}>반복</ToggleChip>
+					<ToggleChip pressed={loop} onClick={() => setLoop(!loop)}>{t('반복', 'Repeat')}</ToggleChip>
 				</ChipGroup>
 			</div>
 			<audio

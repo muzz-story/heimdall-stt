@@ -22,6 +22,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
 from heimdall.core.config import data_path
+from heimdall.core.i18n import t
 from heimdall.studio.db import ACTOR, ADMIN, connect, note_job
 from heimdall.studio.experiments import Name, experiment_dir
 from heimdall.studio.settings import studio_language
@@ -179,7 +180,9 @@ def _model_path(conn: psycopg.Connection[DictRow], model_version: int) -> str:
 	"""
 	row = conn.execute('SELECT path FROM model_version WHERE id = %s', (model_version,)).fetchone()
 	if row is None:
-		raise LookupError(f'모델 버전 {model_version} 이 없어요')
+		raise LookupError(
+			t(f'모델 버전 {model_version} 이 없어요', f'No model version {model_version}')
+		)
 	return row['path']
 
 
@@ -348,7 +351,12 @@ def _cloud_result_argv(job: dict) -> list[str]:
 	i = CloudResultInput.model_validate(job['input'])
 	path = Path(i.file).resolve()
 	if not path.is_relative_to(data_path('uploads').resolve()):
-		raise ValueError(f'uploads/ 안의 파일만 가져와요: {i.file}')
+		raise ValueError(
+			t(
+				f'uploads/ 안의 파일만 가져와요: {i.file}',
+				f'Only files inside uploads/ can be imported: {i.file}',
+			)
+		)
 	return [*STUDIO, 'unpack', str(path)]
 
 
@@ -410,12 +418,22 @@ def check_paths(kind: str, data: dict) -> None:
 		PermissionError: 그 밖의 경로일 때 (403).
 	"""
 	if kind == 'import' and not _inside(str(data.get('folder', '')), data_path('uploads')):
-		raise PermissionError('서버 폴더 가져오기는 관리자만 해요. 녹음 파일을 올려서 가져와요')
+		raise PermissionError(
+			t(
+				'서버 폴더 가져오기는 관리자만 해요. 녹음 파일을 올려서 가져와요',
+				'Only admins import server folders. Upload recordings instead',
+			)
+		)
 	model = data.get('model')
 	if kind not in ('draft', 'evaluate') or not isinstance(model, str) or not model:
 		return
 	if not (HUB_MODEL.match(model) or _inside(model, data_path('.'))):
-		raise PermissionError('모델은 허깅페이스 이름이나 데이터 폴더 안 경로만 써요')
+		raise PermissionError(
+			t(
+				'모델은 허깅페이스 이름이나 데이터 폴더 안 경로만 써요',
+				'Models must be Hugging Face names or paths inside the data folder',
+			)
+		)
 
 
 def enqueue(
@@ -530,9 +548,14 @@ def _ended(conn: psycopg.Connection[DictRow], job_id: int) -> DictRow:
 	"""
 	row = conn.execute('SELECT * FROM job WHERE id = %s', (job_id,)).fetchone()
 	if row is None:
-		raise LookupError(f'작업 {job_id} 이 없어요')
+		raise LookupError(t(f'작업 {job_id} 이 없어요', f'No job {job_id}'))
 	if row['status'] not in ENDED:
-		raise ValueError('실패하거나 중지된 작업만 다시 하거나 지울 수 있어요')
+		raise ValueError(
+			t(
+				'실패하거나 중지된 작업만 다시 하거나 지울 수 있어요',
+				'Only failed or stopped jobs can be retried or cleared',
+			)
+		)
 	return row
 
 
@@ -554,7 +577,13 @@ def retry(job_id: int) -> int:
 	with connect() as conn:
 		row = _ended(conn, job_id)
 		if row['kind'] == 'evaluate' and row['input'].get('split') == 'test':
-			raise ValueError('test split 채점은 평가셋 화면의 test 열기로만 다시 해요')
+			raise ValueError(
+				t(
+					'test split 채점은 평가셋 화면의 test 열기로만 다시 해요',
+					'Test split scoring is redone only through "open test" on the evaluation '
+					'screen',
+				)
+			)
 		return enqueue(conn, row['kind'], row['input'])
 
 
@@ -574,11 +603,21 @@ def forget(job_id: int) -> None:
 	with connect() as conn:
 		row = _ended(conn, job_id)
 		if not ADMIN.get() and row['created_by'] != ACTOR.get():
-			raise PermissionError('작업 기록은 관리자나 시작한 사람만 지워요')
+			raise PermissionError(
+				t(
+					'작업 기록은 관리자나 시작한 사람만 지워요',
+					'Only an admin or whoever started the job can clear it',
+				)
+			)
 		try:
 			conn.execute('DELETE FROM job WHERE id = %s', (job_id,))
 		except psycopg.errors.ForeignKeyViolation as error:
-			raise ValueError('이 작업이 남긴 점수 기록이 있어서 지우지 않아요') from error
+			raise ValueError(
+				t(
+					'이 작업이 남긴 점수 기록이 있어서 지우지 않아요',
+					'This job left score records, so it is kept',
+				)
+			) from error
 	log = data_path(f'logs/jobs/{job_id}.log')
 	log.unlink(missing_ok=True)
 	note_job(job_id, row['kind'])

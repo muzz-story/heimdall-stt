@@ -1,5 +1,7 @@
 // 9단계 변환 · 배포 규칙이에요: 어떤 모델을 어떤 형식으로 바꾸고, 바꾼 모델을 어떻게 불러 쓰는지.
 
+import { t } from '@/shared/i18n';
+
 import type { Experiment, ModelVersion } from './types';
 
 export type Quantization = 'int8' | 'int8_float16' | 'float16';
@@ -14,9 +16,18 @@ export interface Format
 }
 
 export const FORMATS: readonly Format[] = [
-	{ quantization: 'int8', name: 'CPU · int8', desc: '추천 · GPU 없는 PC · 서버에서 파일 전사', device: 'cpu' },
-	{ quantization: 'int8_float16', name: 'GPU · int8 + fp16', desc: 'GPU 메모리를 아끼면서 빠르게', device: 'cuda' },
-	{ quantization: 'float16', name: 'GPU · fp16', desc: '가장 빠름 · 실시간 처리가 필요할 때', device: 'cuda' },
+	{
+		quantization: 'int8', name: 'CPU · int8', device: 'cpu',
+		desc: t('추천 · GPU 없는 PC · 서버에서 파일 전사', 'Recommended · file transcription on PCs and servers without a GPU'),
+	},
+	{
+		quantization: 'int8_float16', name: 'GPU · int8 + fp16', device: 'cuda',
+		desc: t('GPU 메모리를 아끼면서 빠르게', 'Fast while saving GPU memory'),
+	},
+	{
+		quantization: 'float16', name: 'GPU · fp16', device: 'cuda',
+		desc: t('가장 빠름 · 실시간 처리가 필요할 때', 'Fastest · for real-time work'),
+	},
 ];
 
 /** 학습에서 바로 나온 모델이에요 (최근 것부터). 변환 · 배포는 이 모델의 계보로 봐요. */

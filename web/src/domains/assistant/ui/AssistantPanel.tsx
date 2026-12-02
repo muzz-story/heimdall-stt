@@ -2,6 +2,7 @@ import './AssistantPanel.css';
 
 import { type FormEvent, type KeyboardEvent, type ReactElement, useState } from 'react';
 
+import { t } from '@/shared/i18n';
 import { Alert, Button } from '@/shared/ui';
 
 import { type Assistant, useAssistant } from '../hooks/useAssistant';
@@ -21,16 +22,18 @@ function PlanCard({ plan, state, onApprove, onSkip }: PlanCardProps): ReactEleme
 {
 	return (
 		<div className="assistant__plan">
-			<span className="assistant__plan-label">실행 계획 · 승인 필요</span>
+			<span className="assistant__plan-label">{t('실행 계획 · 승인 필요', 'Plan · needs approval')}</span>
 			<p><b>{kindLabel(plan.kind)}</b> · {plan.summary}</p>
 			{state === 'open' && (
 				<div className="assistant__plan-actions">
-					<Button variant="primary" size="sm" onClick={onApprove}>승인</Button>
-					<Button size="sm" onClick={onSkip}>안 할래요</Button>
+					<Button variant="primary" size="sm" onClick={onApprove}>{t('승인', 'Approve')}</Button>
+					<Button size="sm" onClick={onSkip}>{t('안 할래요', 'Skip')}</Button>
 				</div>
 			)}
-			{typeof state === 'number' && <p className="muted">작업 #{state} 을 줄 세웠어요.</p>}
-			{state === 'skipped' && <p className="muted">하지 않기로 했어요.</p>}
+			{typeof state === 'number' && (
+				<p className="muted">{t(`작업 #${state} 을 줄 세웠어요.`, `Queued job #${state}.`)}</p>
+			)}
+			{state === 'skipped' && <p className="muted">{t('하지 않기로 했어요.', 'Skipped.')}</p>}
 		</div>
 	);
 }
@@ -57,7 +60,9 @@ function Bubble({ message, at, assistant }: BubbleProps): ReactElement
 				/>
 			))}
 			{message.dropped.length > 0 && (
-				<p className="muted">형식이 맞지 않아 뺀 계획: {message.dropped.join(' · ')}</p>
+				<p className="muted">
+					{t('형식이 맞지 않아 뺀 계획', 'Plans dropped for a bad format')}: {message.dropped.join(' · ')}
+				</p>
 			)}
 		</li>
 	);
@@ -87,8 +92,8 @@ function Composer({ assistant }: { assistant: Assistant }): ReactElement
 	return (
 		<form className="assistant__composer" onSubmit={submit}>
 			<textarea
-				aria-label="도우미에게 묻기"
-				placeholder="도우미에게 묻기 (Enter 보내기 · Shift+Enter 줄바꿈)"
+				aria-label={t('도우미에게 묻기', 'Ask the assistant')}
+				placeholder={t('도우미에게 묻기 (Enter 보내기 · Shift+Enter 줄바꿈)', 'Ask the assistant (Enter sends · Shift+Enter new line)')}
 				value={text}
 				rows={2}
 				maxLength={4000}
@@ -97,7 +102,7 @@ function Composer({ assistant }: { assistant: Assistant }): ReactElement
 				onKeyDown={keyDown}
 			/>
 			<Button variant="primary" type="submit" disabled={!ready || assistant.busy || !text.trim()}>
-				보내기
+				{t('보내기', 'Send')}
 			</Button>
 		</form>
 	);
@@ -115,9 +120,12 @@ function Status({ assistant }: { assistant: Assistant }): ReactElement | null
 	{
 		return (
 			<p className="muted">
-				{provider?.label ?? state.provider}: {state.auth === 'oauth' ? provider?.oauth.detail : 'API 키가 없어요'}.
-				{' '}<a href="#/settings">설정</a>에서 키를 넣거나 로그인하면 써요.
-				도우미 없이도 모든 단계는 버튼으로 돼요.
+				{provider?.label ?? state.provider}:{' '}
+				{state.auth === 'oauth' ? provider?.oauth.detail : t('API 키가 없어요', 'no API key')}.{' '}
+				{t(
+					<><a href="#/settings">설정</a>에서 키를 넣거나 로그인하면 써요. 도우미 없이도 모든 단계는 버튼으로 돼요.</>,
+					<>Add a key or sign in under <a href="#/settings">Settings</a> to use it. Every step also works with the buttons, without the assistant.</>,
+				)}
 			</p>
 		);
 	}
@@ -129,10 +137,10 @@ export function AssistantPanel({ screen }: { screen: string }): ReactElement
 {
 	const assistant = useAssistant(screen);
 	return (
-		<section className="assistant" aria-label="STT 도우미">
+		<section className="assistant" aria-label={t('STT 도우미', 'STT assistant')}>
 			<header className="assistant__header">
-				<h2>STT 도우미</h2>
-				<p className="muted">계획을 보여주고, 승인하면 진행해요</p>
+				<h2>{t('STT 도우미', 'STT assistant')}</h2>
+				<p className="muted">{t('계획을 보여주고, 승인하면 진행해요', 'Shows a plan and goes ahead once you approve')}</p>
 				<Status assistant={assistant} />
 			</header>
 			<ol className="assistant__messages" aria-live="polite">
@@ -145,7 +153,7 @@ export function AssistantPanel({ screen }: { screen: string }): ReactElement
 					/>
 				))}
 				{assistant.busy && (
-					<li className="assistant__bubble assistant__bubble--assistant muted">생각하는 중…</li>
+					<li className="assistant__bubble assistant__bubble--assistant muted">{t('생각하는 중…', 'Thinking…')}</li>
 				)}
 			</ol>
 			{assistant.error && <Alert>{assistant.error}</Alert>}

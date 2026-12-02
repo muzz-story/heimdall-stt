@@ -1,5 +1,6 @@
 // 평가 화면에 보여줄 작업(채점 · 합치기 · 변환)을 고르고 이름 · 진행 한 줄을 만드는 규칙이에요.
 
+import { t } from '@/shared/i18n';
 import { formatEta } from '@/shared/lib/format';
 
 import type { EvalJob, Experiment, ModelVersion } from './types';
@@ -9,9 +10,9 @@ const SHOW = 8;
 
 const SPLIT_NAMES: Record<string, string> = {
 	dev: 'dev',
-	general: '일반 체크셋',
-	longform: '긴 파일',
-	test: 'test (최종)',
+	general: t('일반 체크셋', 'General check set'),
+	longform: t('긴 파일', 'Long files'),
+	test: t('test (최종)', 'test (final)'),
 };
 
 /** 대기 · 진행 중인 작업인지예요. */
@@ -68,18 +69,18 @@ export function jobName(
 {
 	const model = models.find((item) => item.id === job.input.model_version);
 	const who = model
-		? `시드 ${String(model.seed ?? '?')}${model.parent === null ? '' : ` · ${model.kind}`}`
-		: `원본 ${experiment.config.base_model}`;
+		? `${t('시드', 'seed')} ${String(model.seed ?? '?')}${model.parent === null ? '' : ` · ${model.kind}`}`
+		: `${t('원본', 'original')} ${experiment.config.base_model}`;
 	if (job.kind === 'merge')
 	{
-		return `LoRA 합치기 · ${who}`;
+		return `${t('LoRA 합치기', 'Merge LoRA')} · ${who}`;
 	}
 	if (job.kind === 'convert')
 	{
-		return `CT2 변환 · ${who}`;
+		return `${t('CT2 변환', 'Convert to CT2')} · ${who}`;
 	}
 	const split = job.input.split ?? '';
-	return `${SPLIT_NAMES[split] ?? split} 채점 · ${who}`;
+	return `${SPLIT_NAMES[split] ?? split} ${t('채점', 'scoring')} · ${who}`;
 }
 
 /** 진행 한 줄이에요: "120 / 457 클립 · 26% · 예상 완료 오후 3:10 · 약 2분 남음". */
@@ -87,6 +88,6 @@ export function jobProgressText(progress: NonNullable<EvalJob['progress']>, now:
 {
 	const { step, of } = progress;
 	const percent = of > 0 ? Math.floor((step / of) * 100) : 0;
-	const head = `${String(step)} / ${String(of)} 클립 · ${String(percent)}%`;
+	const head = `${String(step)} / ${String(of)} ${t('클립', 'clips')} · ${String(percent)}%`;
 	return progress.eta_s && step < of ? `${head} · ${formatEta(progress.eta_s, now)}` : head;
 }

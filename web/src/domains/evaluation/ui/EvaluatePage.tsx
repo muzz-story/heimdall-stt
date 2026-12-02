@@ -2,6 +2,7 @@ import './EvaluatePage.css';
 
 import type { ReactElement } from 'react';
 
+import { t } from '@/shared/i18n';
 import { Alert, Button, Card, Field, PageHeader } from '@/shared/ui';
 
 import { convertModel, mergeModel, openTest, queueEvaluation } from '../api/evalApi';
@@ -37,7 +38,7 @@ function ExperimentPicker({ experiments, chosen }: PickerProps): ReactElement
 {
 	const go = (id: string): void => window.location.assign(`#/evaluate/${id}`);
 	return (
-		<Field label="실험" inline>
+		<Field label={t('실험', 'Experiment')} inline>
 			<select value={chosen} onChange={(e) => go(e.target.value)}>
 				{experiments.map((item) => (
 					<option key={item.id} value={item.id}>
@@ -51,14 +52,21 @@ function ExperimentPicker({ experiments, chosen }: PickerProps): ReactElement
 
 function lead(experiment: Experiment | undefined, evalset: Evalset | null): string
 {
-	const rule = '채점 전에 전사 규칙서로 글자를 맞추고(정규화), 지표는 CER(글자 오류율)이에요.';
+	const book = experiment ? ` ${experiment.rulebook}` : '';
+	const rule = t(
+		`채점 전에 전사 규칙서${book}로 글자를 맞추고(정규화), 지표는 CER(글자 오류율)이에요.`,
+		`Before scoring, text is normalized with the transcription rulebook${book}; the metric is CER (character error rate).`,
+	);
 	if (!experiment || !evalset)
 	{
-		return `고르는 건 dev, 최종 발표는 test 로 해요. ${rule}`;
+		return `${t('고르는 건 dev, 최종 발표는 test 로 해요.', 'Choose with dev; report finally with test.')} ${rule}`;
 	}
 	const { dev, test } = evalset.info;
-	return `고르는 건 dev(${dev?.clips ?? 0}클립), 최종 발표는 test(${test?.clips ?? 0}클립)로 해요. `
-		+ rule.replace('전사 규칙서로', `전사 규칙서 ${experiment.rulebook}로`);
+	const [devClips, testClips] = [dev?.clips ?? 0, test?.clips ?? 0];
+	return `${t(
+		`고르는 건 dev(${devClips}클립), 최종 발표는 test(${testClips}클립)로 해요.`,
+		`Choose with dev (${devClips} clips); report finally with test (${testClips} clips).`,
+	)} ${rule}`;
 }
 
 function trustChecks(data: EvalData, experiment: Experiment, mine: ModelVersion[]): Check[]
@@ -67,22 +75,22 @@ function trustChecks(data: EvalData, experiment: Experiment, mine: ModelVersion[
 	return [
 		rangeCheck(dev),
 		seedCheck(dev.mine),
-		holdCheck('일반 성능', pair(data.scores, experiment, mine, 'general'), {
-			ok: '망각 없음',
-			bad: '나빠짐',
-			desc: '공개 데이터(다른 화자 · 말투)에서 원본보다 나빠지지 않았는지 봐요',
+		holdCheck(t('일반 성능', 'General skill'), pair(data.scores, experiment, mine, 'general'), {
+			ok: t('망각 없음', 'No forgetting'),
+			bad: t('나빠짐', 'Worse'),
+			desc: t('공개 데이터(다른 화자 · 말투)에서 원본보다 나빠지지 않았는지 봐요', 'Checks it got no worse than the original on public data (other speakers, styles)'),
 		}),
-		holdCheck('긴 파일', pair(data.scores, experiment, mine, 'longform'), {
-			ok: '통과',
-			bad: '주의',
-			desc: '30분 넘는 녹음에서 반복 · 환각으로 나빠지지 않았는지 봐요',
+		holdCheck(t('긴 파일', 'Long files'), pair(data.scores, experiment, mine, 'longform'), {
+			ok: t('통과', 'Pass'),
+			bad: t('주의', 'Caution'),
+			desc: t('30분 넘는 녹음에서 반복 · 환각으로 나빠지지 않았는지 봐요', 'Checks recordings over 30 minutes didn\'t get worse from repetition or hallucination'),
 		}),
 	];
 }
 
 function envRows(data: EvalData, experiment: Experiment, mine: ModelVersion[]): EnvRow[]
 {
-	const total = { label: '전체', pair: pair(data.scores, experiment, mine, 'dev') };
+	const total = { label: t('전체', 'All'), pair: pair(data.scores, experiment, mine, 'dev') };
 	const envs = devEnvs(data.scores, experiment.evalset);
 	// 환경이 하나뿐이면 전체와 같은 줄이라 나누지 않아요
 	if (envs.length < 2)
@@ -111,8 +119,10 @@ function Status({ data, experiment, mine }: StatusProps): ReactElement | null
 	{
 		return (
 			<Alert tone="info">
-				채점 · 변환 작업 {data.pending.length}개가 돌고 있어요. 진행 · 지금 하는 일은 아래 "채점 작업" 에서 봐요.
-				끝나면 점수가 바로 바뀌어요.
+				{t(
+					`채점 · 변환 작업 ${data.pending.length}개가 돌고 있어요. 진행 · 지금 하는 일은 아래 "채점 작업" 에서 봐요. 끝나면 점수가 바로 바뀌어요.`,
+					`${data.pending.length} scoring or conversion jobs are running. See progress and the current step under "Scoring jobs" below. Scores update when they finish.`,
+				)}
 			</Alert>
 		);
 	}
@@ -120,13 +130,22 @@ function Status({ data, experiment, mine }: StatusProps): ReactElement | null
 	{
 		return (
 			<Alert tone="info">
-				이 실험은 아직 학습을 마친 모델이 없어요. <a href="#/train">학습 화면</a>에서 학습이 끝나면
-				채점할 수 있어요.
+				{t(
+					<>이 실험은 아직 학습을 마친 모델이 없어요. <a href="#/train">학습 화면</a>에서 학습이 끝나면 채점할 수 있어요.</>,
+					<>This experiment has no trained model yet. It can be scored once training finishes on the <a href="#/train">training screen</a>.</>,
+				)}
 			</Alert>
 		);
 	}
 	return seeds < 3
-		? <Alert tone="info">시드 {seeds}회 실험이에요. 중요한 비교는 시드 3회 평균으로 해요.</Alert>
+		? (
+			<Alert tone="info">
+				{t(
+					`시드 ${seeds}회 실험이에요. 중요한 비교는 시드 3회 평균으로 해요.`,
+					`This experiment has ${seeds} seed(s). Use the mean of 3 seeds for important comparisons.`,
+				)}
+			</Alert>
+		)
 		: null;
 }
 
@@ -154,7 +173,11 @@ function MissingButton(props: StatusProps & ViewProps): ReactElement | null
 		return null;
 	}
 	const queue = (): void => data.run(() => Promise.all(missing.map(queueEvaluation)));
-	return <Button variant="primary" onClick={queue}>빠진 채점 {missing.length}개 줄 세우기</Button>;
+	return (
+		<Button variant="primary" onClick={queue}>
+			{t(`빠진 채점 ${missing.length}개 줄 세우기`, `Queue ${missing.length} missing scores`)}
+		</Button>
+	);
 }
 
 /** 첫 시드 모델과 원본의 dev 문장별 비교예요. 다시 채점하면 둘 다 클립별 기록을 남겨요. */
@@ -224,10 +247,12 @@ export function EvaluatePage({ experimentId }: { experimentId: number | null }):
 	const picker = experiment && (
 		<ExperimentPicker experiments={experiments} chosen={experiment.id} />
 	);
-	const empty = data.loaded ? '아직 실험이 없어요. 7단계에서 학습하면 여기서 채점해요.' : '불러오는 중…';
+	const empty = data.loaded
+		? t('아직 실험이 없어요. 7단계에서 학습하면 여기서 채점해요.', 'No experiments yet. Train in step 7 and score here.')
+		: t('불러오는 중…', 'Loading…');
 	return (
 		<div className="evaluate-page">
-			<PageHeader step={8} title="평가" aside={picker}>{lead(experiment, evalset)}</PageHeader>
+			<PageHeader step={8} title={t('평가', 'Evaluate')} aside={picker}>{lead(experiment, evalset)}</PageHeader>
 			{data.error && <Alert>{data.error}</Alert>}
 			{experiment
 				? (

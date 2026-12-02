@@ -2,6 +2,7 @@ import './ClipEditor.css';
 
 import { type KeyboardEvent, type ReactElement, useRef, useState } from 'react';
 
+import { locale, t } from '@/shared/i18n';
 import { errorText } from '@/shared/api/http';
 import { formatClock } from '@/shared/lib/format';
 import { Alert, Button, Card, Checkbox, Field, Kbd } from '@/shared/ui';
@@ -17,9 +18,9 @@ import { DraftWords } from './DraftWords';
 import { SpeakerField } from './SpeakerField';
 
 const FLAGS: [ClipFlag, string][] = [
-	['noise', '잡음 심함'],
-	['overlap', '화자 겹침'],
-	['silence', '말 없음 (빈 정답)'],
+	['noise', t('잡음 심함', 'Heavy noise')],
+	['overlap', t('화자 겹침', 'Overlapping speakers')],
+	['silence', t('말 없음 (빈 정답)', 'No speech (empty label)')],
 ];
 
 interface EditorProps
@@ -36,12 +37,12 @@ function EditHistory({ edits }: { edits: ClipEdit[] }): ReactElement | null
 	}
 	return (
 		<details className="clip-editor__history">
-			<summary>고친 이력 {edits.length}개</summary>
+			<summary>{t(`고친 이력 ${edits.length}개`, `${edits.length} edits`)}</summary>
 			<ul>
 				{edits.map((edit, index) => (
 					<li key={index}>
-						<span className="mono muted">{new Date(edit.at).toLocaleString('ko-KR')}</span>{' '}
-						<del>{edit.before || '[빈 정답]'}</del> → {edit.after || '[빈 정답]'}
+						<span className="mono muted">{new Date(edit.at).toLocaleString(locale)}</span>{' '}
+						<del>{edit.before || t('[빈 정답]', '[empty]')}</del> → {edit.after || t('[빈 정답]', '[empty]')}
 					</li>
 				))}
 			</ul>
@@ -53,10 +54,10 @@ function Keys(): ReactElement
 {
 	return (
 		<p className="clip-editor__keys">
-			<span><Kbd>Space</Kbd> 재생</span>
-			<span><Kbd>Enter</Kbd> 확정</span>
-			<span><Kbd>Esc</Kbd> 입력칸 나가기</span>
-			<span><Kbd>Ctrl</Kbd> + <Kbd>←</Kbd><Kbd>→</Kbd> 이동</span>
+			<span><Kbd>Space</Kbd> {t('재생', 'play')}</span>
+			<span><Kbd>Enter</Kbd> {t('확정', 'confirm')}</span>
+			<span><Kbd>Esc</Kbd> {t('입력칸 나가기', 'leave the text box')}</span>
+			<span><Kbd>Ctrl</Kbd> + <Kbd>←</Kbd><Kbd>→</Kbd> {t('이동', 'move')}</span>
 		</p>
 	);
 }
@@ -124,7 +125,7 @@ function ClipForm({ clip, ...props }: EditorProps & { clip: ClipDetail }): React
 	return (
 		<Card
 			className="clip-editor"
-			label="편집기"
+			label={t('편집기', 'Editor')}
 			title={<span className="mono">{clip.id}.wav</span>}
 			aside={<ClipStatusBadge status={clip.status} />}
 		>
@@ -135,10 +136,10 @@ function ClipForm({ clip, ...props }: EditorProps & { clip: ClipDetail }): React
 			<SpeakerField clip={clip} onSaved={props.onSaved} />
 			<AudioPlayer url={clipAudioUrl(clip.id)} audio={audio} />
 			<div>
-				<h3 className="clip-editor__label">AI 초안 · Whisper large-v3</h3>
+				<h3 className="clip-editor__label">{t('AI 초안 · Whisper large-v3', 'AI draft · Whisper large-v3')}</h3>
 				<DraftWords words={clip.words} />
 			</div>
-			<Field label="최종 전사 (여기를 고치면 돼요)">
+			<Field label={t('최종 전사 (여기를 고치면 돼요)', 'Final transcript (edit here)')}>
 				<textarea
 					className="clip-editor__text"
 					value={text}
@@ -149,7 +150,7 @@ function ClipForm({ clip, ...props }: EditorProps & { clip: ClipDetail }): React
 				/>
 			</Field>
 			<fieldset className="clip-editor__flags">
-				<legend className="clip-editor__label">품질 표시</legend>
+				<legend className="clip-editor__label">{t('품질 표시', 'Quality flags')}</legend>
 				{FLAGS.map(([flag, label]) => (
 					<Checkbox
 						key={flag}
@@ -162,9 +163,9 @@ function ClipForm({ clip, ...props }: EditorProps & { clip: ClipDetail }): React
 			{error && <Alert>{error}</Alert>}
 			<footer className="clip-editor__footer">
 				<Keys />
-				<Button onClick={() => props.onMove(1)}>건너뛰기</Button>
+				<Button onClick={() => props.onMove(1)}>{t('건너뛰기', 'Skip')}</Button>
 				<Button variant="primary" onClick={() => confirm(text, flags)} disabled={saving}>
-					확정하고 다음
+					{t('확정하고 다음', 'Confirm and next')}
 				</Button>
 			</footer>
 			<EditHistory edits={clip.edits} />
@@ -179,8 +180,8 @@ export function ClipEditor({ clipId, ...props }: EditorProps & { clipId: string 
 	if (!clip)
 	{
 		return (
-			<Card label="편집기">
-				{error ? <Alert>{error}</Alert> : <p className="muted">불러오는 중…</p>}
+			<Card label={t('편집기', 'Editor')}>
+				{error ? <Alert>{error}</Alert> : <p className="muted">{t('불러오는 중…', 'Loading…')}</p>}
 			</Card>
 		);
 	}

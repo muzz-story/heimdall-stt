@@ -1,5 +1,7 @@
 // 6단계 후보 베이스 모델과 사전 테스트(Scout) 규칙이에요.
 
+import { t } from '@/shared/i18n';
+
 import { candidateScore } from './scores';
 import type { EvaluateRequest, Score } from './types';
 
@@ -21,28 +23,28 @@ export interface Candidate
 
 export const CANDIDATES: readonly Candidate[] = [
 	{
-		name: 'openai/whisper-tiny', size: '39M', fit: 'full', train: '전체 학습 가능',
-		cpu: '아주 빠름', scout: false, recommended: false,
+		name: 'openai/whisper-tiny', size: '39M', fit: 'full', train: t('전체 학습 가능', 'Full fine-tuning OK'),
+		cpu: t('아주 빠름', 'Very fast'), scout: false, recommended: false,
 	},
 	{
-		name: 'openai/whisper-base', size: '74M', fit: 'full', train: '전체 학습 가능',
-		cpu: '아주 빠름', scout: false, recommended: false,
+		name: 'openai/whisper-base', size: '74M', fit: 'full', train: t('전체 학습 가능', 'Full fine-tuning OK'),
+		cpu: t('아주 빠름', 'Very fast'), scout: false, recommended: false,
 	},
 	{
-		name: 'openai/whisper-small', size: '244M', fit: 'full', train: '전체 학습 가능',
-		cpu: '빠름 · 실시간 후보', scout: true, recommended: false,
+		name: 'openai/whisper-small', size: '244M', fit: 'full', train: t('전체 학습 가능', 'Full fine-tuning OK'),
+		cpu: t('빠름 · 실시간 후보', 'Fast · real-time candidate'), scout: true, recommended: false,
 	},
 	{
-		name: 'openai/whisper-medium', size: '769M', fit: 'partial', train: 'LoRA 빠듯',
-		cpu: '느림', scout: false, recommended: false,
+		name: 'openai/whisper-medium', size: '769M', fit: 'partial', train: t('LoRA 빠듯', 'LoRA, tight'),
+		cpu: t('느림', 'Slow'), scout: false, recommended: false,
 	},
 	{
-		name: 'openai/whisper-large-v3-turbo', size: '809M', fit: 'partial', train: '디코더 · LoRA',
-		cpu: '보통 · 파일 전사 OK', scout: true, recommended: true,
+		name: 'openai/whisper-large-v3-turbo', size: '809M', fit: 'partial', train: t('디코더 · LoRA', 'Decoder · LoRA'),
+		cpu: t('보통 · 파일 전사 OK', 'Medium · fine for files'), scout: true, recommended: true,
 	},
 	{
-		name: 'openai/whisper-large-v3', size: '1.55B', fit: 'cloud', train: '클라우드 필요',
-		cpu: '느림', scout: true, recommended: false,
+		name: 'openai/whisper-large-v3', size: '1.55B', fit: 'cloud', train: t('클라우드 필요', 'Needs cloud'),
+		cpu: t('느림', 'Slow'), scout: true, recommended: false,
 	},
 ];
 

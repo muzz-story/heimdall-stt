@@ -19,6 +19,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
 from heimdall.core.config import data_path
+from heimdall.core.i18n import t
 from heimdall.core.normalize import load_rulebook
 from heimdall.data import splits
 from heimdall.data.hub import plan_hub
@@ -153,7 +154,10 @@ def import_hf_plan(
 		return plan_hub(repo, split, max_files)
 	except HfHubHTTPError as error:
 		raise LookupError(
-			f'{repo} 저장소를 열지 못했어요 (이름 · 공개 여부 · 이용 동의를 봐요)'
+			t(
+				f'{repo} 저장소를 열지 못했어요 (이름 · 공개 여부 · 이용 동의를 봐요)',
+				f"Couldn't open the {repo} repository (check the name, visibility and terms)",
+			)
 		) from error
 
 
@@ -271,7 +275,7 @@ def get_clip(clip_id: UrlName) -> dict:
 			(_clip_key(clip_id),),
 		).fetchone()
 		if clip is None:
-			raise LookupError(f'클립 {clip_id} 이 없어요')
+			raise LookupError(t(f'클립 {clip_id} 이 없어요', f'No clip {clip_id}'))
 		edits = conn.execute(
 			'SELECT before, after, status, editor, at FROM clip_edit WHERE clip = %s ORDER BY id',
 			(clip['clip'],),
@@ -284,7 +288,9 @@ def clip_audio(clip_id: UrlName) -> FileResponse:
 	"""클립 wav 를 돌려줘요."""
 	path = data_path(_clip_key(clip_id))
 	if not path.exists():
-		raise FileNotFoundError(f'클립 {clip_id} 의 음성이 없어요')
+		raise FileNotFoundError(
+			t(f'클립 {clip_id} 의 음성이 없어요', f'Clip {clip_id} has no audio')
+		)
 	return FileResponse(path, media_type='audio/wav')
 
 
@@ -297,7 +303,7 @@ def edit_transcript(clip_id: UrlName, body: TranscriptEdit, request: Request) ->
 	with connect() as conn:
 		old = conn.execute('SELECT text FROM clip WHERE clip = %s FOR UPDATE', (key,)).fetchone()
 		if old is None:
-			raise LookupError(f'클립 {clip_id} 이 없어요')
+			raise LookupError(t(f'클립 {clip_id} 이 없어요', f'No clip {clip_id}'))
 		conn.execute(
 			'UPDATE clip SET text = %s, status = %s, flags = COALESCE(%s::jsonb, flags)'
 			' WHERE clip = %s',
@@ -320,7 +326,7 @@ def change_speaker(clip_id: UrlName, body: SpeakerEdit) -> dict:
 			(body.speaker, _clip_key(clip_id)),
 		).fetchone()
 	if row is None:
-		raise LookupError(f'클립 {clip_id} 이 없어요')
+		raise LookupError(t(f'클립 {clip_id} 이 없어요', f'No clip {clip_id}'))
 	return {'id': clip_id, 'speaker': body.speaker}
 
 
@@ -346,7 +352,12 @@ def add_rulebook(body: RulebookInput) -> dict:
 	"""새 규칙서 버전을 검사해서 저장하고 잠가요. 같은 이름은 다시 만들지 않아요."""
 	path = data_path('rulebooks') / f'{body.id}.yaml'
 	if path.exists():
-		raise FileExistsError(f'규칙서 {body.id} 가 이미 있어요. 고치지 않고 새 버전으로 만들어요')
+		raise FileExistsError(
+			t(
+				f'규칙서 {body.id} 가 이미 있어요. 고치지 않고 새 버전으로 만들어요',
+				f'Rulebook {body.id} already exists. Make a new version instead of editing it',
+			)
+		)
 	path.parent.mkdir(parents=True, exist_ok=True)
 	temp = path.with_suffix('.tmp')
 	temp.write_text(body.text, encoding='utf-8')
@@ -354,7 +365,9 @@ def add_rulebook(body: RulebookInput) -> dict:
 		load_rulebook(temp)
 	except yaml.YAMLError as e:
 		temp.unlink()
-		raise ValueError(f'규칙서 YAML 을 읽을 수 없어요: {e}') from e
+		raise ValueError(
+			t(f'규칙서 YAML 을 읽을 수 없어요: {e}', f"Can't read the rulebook YAML: {e}")
+		) from e
 	except ValueError:
 		temp.unlink()
 		raise
@@ -416,7 +429,7 @@ def get_evalset(name: UrlName) -> dict:
 	folder = data_path('evalsets') / name
 	info = folder / 'info.json'
 	if not info.exists():
-		raise FileNotFoundError(f'평가셋 {name} 이 없어요')
+		raise FileNotFoundError(t(f'평가셋 {name} 이 없어요', f'No eval set {name}'))
 	access = folder / 'test-access.jsonl'
 	lines = access.read_text(encoding='utf-8').splitlines() if access.exists() else []
 	return {
@@ -437,7 +450,9 @@ def add_evalset(body: EvalsetInput) -> dict:
 def open_test(name: UrlName, body: OpenTestInput) -> dict:
 	"""test split 채점 작업을 줄 세워요. 연 시각 · 모델은 채점할 때 test-access.jsonl 에 남아요."""
 	if not (data_path('evalsets') / name / 'test.jsonl').exists():
-		raise FileNotFoundError(f'평가셋 {name} 의 test split 이 없어요')
+		raise FileNotFoundError(
+			t(f'평가셋 {name} 의 test split 이 없어요', f'Eval set {name} has no test split')
+		)
 	request = EvaluateInput(evalset=name, split='test', **body.model_dump())
 	with connect() as conn:
 		return {'job': enqueue(conn, 'evaluate', request)}

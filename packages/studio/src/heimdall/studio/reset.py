@@ -24,6 +24,7 @@ from psycopg.rows import DictRow
 from pydantic import BaseModel
 
 from heimdall.core.config import data_path
+from heimdall.core.i18n import t
 from heimdall.studio.auth import require_admin
 from heimdall.studio.db import SCHEMA, connect, note
 from heimdall.studio.serving import server_status
@@ -47,7 +48,7 @@ LOG_FILES: Final = frozenset({'.log', '.out'})
 TRASH: Final = '.trash-'
 """지울 것을 옮겨 두는 폴더 이름 앞부분."""
 
-CONFIRM: Final = '초기화'
+CONFIRM: Final = ('초기화', 'reset')
 """잘못 누르지 않게 확인 칸에 적어야 하는 말."""
 
 router = APIRouter(prefix='/api/reset', dependencies=[Depends(require_admin)])
@@ -75,9 +76,15 @@ def _blocker(conn: psycopg.Connection[DictRow]) -> str | None:
 	running = conn.execute("SELECT id FROM job WHERE status = 'running' ORDER BY id").fetchall()
 	if running:
 		ids = ', '.join(f'#{row["id"]}' for row in running)
-		return f'작업이 돌고 있어요 ({ids}). 끝나거나 취소한 뒤 초기화해요'
+		return t(
+			f'작업이 돌고 있어요 ({ids}). 끝나거나 취소한 뒤 초기화해요',
+			f'Jobs are running ({ids}). Reset after they finish or are canceled',
+		)
 	if server_status()['managed']:
-		return '서빙이 떠 있어요. 10단계에서 끈 뒤 초기화해요'
+		return t(
+			'서빙이 떠 있어요. 10단계에서 끈 뒤 초기화해요',
+			'Serving is running. Stop it in step 10, then reset',
+		)
 	return None
 
 
@@ -148,8 +155,10 @@ def reset(body: ResetInput) -> dict:
 	Raises:
 		ValueError: 확인 말이 틀렸거나, 작업이 돌거나 서빙이 떠 있을 때.
 	"""
-	if body.confirm.strip() != CONFIRM:
-		raise ValueError(f'확인 칸에 "{CONFIRM}" 을 적어 주세요')
+	if body.confirm.strip() not in CONFIRM:
+		raise ValueError(
+			t(f'확인 칸에 "{CONFIRM[0]}" 을 적어 주세요', f'Type "{CONFIRM[1]}" in the confirm box')
+		)
 	with connect() as conn:
 		# 워커가 그 사이 작업을 꺼내 가지 못하게 job 을 잠근 뒤 확인하고 비워요
 		conn.execute('LOCK TABLE job IN ACCESS EXCLUSIVE MODE')

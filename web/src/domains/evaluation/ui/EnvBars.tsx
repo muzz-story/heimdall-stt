@@ -2,6 +2,7 @@ import './EnvBars.css';
 
 import type { ReactElement } from 'react';
 
+import { t } from '@/shared/i18n';
 import { formatPercent, formatPoints } from '@/shared/lib/format';
 import { Card } from '@/shared/ui';
 
@@ -27,7 +28,7 @@ function Numbers({ pair }: { pair: Pair }): ReactElement
 		<span className="env-bars__numbers mono">
 			<span className="muted">{base ? formatPercent(base.cer) : '—'}</span>
 			{' → '}
-			<b>{mine ? formatPercent(mine.cer) : '[측정 후 표시]'}</b>
+			<b>{mine ? formatPercent(mine.cer) : t('[측정 후 표시]', '[shown once measured]')}</b>
 			{mine && <span className="muted"> ±{formatPoints(halfWidth(mine))}</span>}
 		</span>
 	);
@@ -37,8 +38,10 @@ function Legend({ baseName }: { baseName: string }): ReactElement
 {
 	return (
 		<span className="env-bars__legend">
-			<span><span className="env-bars__swatch env-bars__bar--base" />원본 <span className="mono">{baseName}</span></span>
-			<span><span className="env-bars__swatch env-bars__bar--mine" />내 모델</span>
+			<span>
+				<span className="env-bars__swatch env-bars__bar--base" />{t('원본', 'Original')} <span className="mono">{baseName}</span>
+			</span>
+			<span><span className="env-bars__swatch env-bars__bar--mine" />{t('내 모델', 'Your model')}</span>
 		</span>
 	);
 }
@@ -56,7 +59,7 @@ export function EnvBars({ rows, baseName }: EnvBarsProps): ReactElement
 	// 가장 큰 값이 막대 끝에 닿지 않게 20% 여유를 둬요
 	const top = Math.max(...values, 0.01) * 1.2;
 	return (
-		<Card title="항목별 CER · 낮을수록 좋아요" aside={<Legend baseName={baseName} />}>
+		<Card title={t('항목별 CER · 낮을수록 좋아요', 'CER per item · lower is better')} aside={<Legend baseName={baseName} />}>
 			<ul className="env-bars">
 				{rows.map(({ label, pair }) => (
 					<li key={label} className="env-bars__row">
@@ -70,7 +73,12 @@ export function EnvBars({ rows, baseName }: EnvBarsProps): ReactElement
 				))}
 			</ul>
 			{rows.length === 1 && (
-				<p className="muted env-bars__note">dev 클립의 녹음 환경(env)이 두 가지 이상이면 환경별로도 나눠 보여요.</p>
+				<p className="muted env-bars__note">
+					{t(
+						'dev 클립의 녹음 환경(env)이 두 가지 이상이면 환경별로도 나눠 보여요.',
+						'When dev clips have two or more recording settings (env), scores are also shown per setting.',
+					)}
+				</p>
 			)}
 		</Card>
 	);

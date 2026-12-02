@@ -33,6 +33,7 @@ from huggingface_hub.hf_api import RepoFile
 
 from heimdall.core.config import data_path
 from heimdall.core.data import SAMPLE_RATE
+from heimdall.core.i18n import t
 from heimdall.data.ingest import MAX_CLIP_SECONDS, Labels, check_labels, decode
 from heimdall.data.records import AudioFile, ClipRecord, add_audio, load_index
 from heimdall.data.transcript import Cleaned, clean_transcript
@@ -88,15 +89,20 @@ def pick_columns(repo: str, names: list[str], text: str = '', speaker: str = '')
 	chosen = text or next((name for name in TEXT_NAMES if name in names), '')
 	problem = ''
 	if AUDIO not in names:
-		problem = 'audio 열이 없어요'
+		problem = t('audio 열이 없어요', 'no audio column')
 	elif not chosen:
-		problem = '정답 열을 찾지 못했어요. "정답 열" 에 이름을 직접 넣어요'
+		problem = t(
+			'정답 열을 찾지 못했어요. "정답 열" 에 이름을 직접 넣어요',
+			'no text column found. Enter its name in "Text column"',
+		)
 	elif chosen not in names:
-		problem = f'정답 열 {chosen} 이 없어요'
+		problem = t(f'정답 열 {chosen} 이 없어요', f'no text column {chosen}')
 	elif speaker and speaker not in names:
-		problem = f'화자 열 {speaker} 이 없어요'
+		problem = t(f'화자 열 {speaker} 이 없어요', f'no speaker column {speaker}')
 	if problem:
-		raise ValueError(f'{repo}: {problem} (있는 열: {found})')
+		raise ValueError(
+			t(f'{repo}: {problem} (있는 열: {found})', f'{repo}: {problem} (columns: {found})')
+		)
 	return Columns(chosen, speaker or next((name for name in SPEAKER_NAMES if name in names), None))
 
 
@@ -214,9 +220,16 @@ def _shards(repo: str, split: str) -> list[RepoFile]:
 	]
 	if not files:
 		raise FileNotFoundError(
-			f'{repo} 에 {split} split 의 parquet 파일(열: audio · text · speaker_id)이 없어요. '
-			'저장소 가져오기는 parquet 로 올린 사람 정답 데이터만 받아요. 음성 파일 폴더로 올린 '
-			'저장소는 받아서 폴더 가져오기 · 파일 올리기로 넣고 AI 초안을 만들어요'
+			t(
+				f'{repo} 에 {split} split 의 parquet 파일(열: audio · text · speaker_id)이 없어요. '
+				'저장소 가져오기는 parquet 로 올린 사람 정답 데이터만 받아요. '
+				'음성 파일 폴더로 올린 저장소는 받아서 폴더 가져오기 · 파일 올리기로 넣고 '
+				'AI 초안을 만들어요',
+				f'{repo} has no parquet files (columns audio, text, speaker_id) for split {split}. '
+				'Repository import takes only human-labelled data uploaded as parquet. For '
+				'repositories of audio folders, download them, import with folder import or '
+				'uploads, and make AI drafts',
+			)
 		)
 	return sorted(files, key=lambda f: f.path)
 
@@ -282,8 +295,13 @@ def _check_space(need: int) -> None:
 	free = free_bytes()
 	if need + RESERVE > free:
 		raise ValueError(
-			f'디스크가 모자라요: 약 {_gb(need)}GB 가 필요하고 {_gb(RESERVE)}GB 는 남겨 둬야 하는데 '
-			f'남은 공간은 {_gb(free)}GB 예요. "가져올 파일 수" 를 줄여요'
+			t(
+				f'디스크가 모자라요: 약 {_gb(need)}GB 가 필요하고 '
+				f'{_gb(RESERVE)}GB 는 남겨 둬야 하는데 '
+				f'남은 공간은 {_gb(free)}GB 예요. "가져올 파일 수" 를 줄여요',
+				f'Not enough disk: about {_gb(need)}GB is needed and {_gb(RESERVE)}GB must '
+				f'stay free, but only {_gb(free)}GB is left. Lower "Files to import"',
+			)
 		)
 
 

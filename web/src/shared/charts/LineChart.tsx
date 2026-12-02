@@ -15,6 +15,7 @@ import {
 } from '@amcharts/amcharts5/xy';
 import { type ReactElement, useEffect, useRef } from 'react';
 
+import { lang, t } from '../i18n';
 import { cssVar } from '../lib/cssVar';
 
 export interface ChartPoint
@@ -93,7 +94,10 @@ function buildChart(element: HTMLDivElement, specs: readonly LineSpec[]): Chart
 {
 	const root = Root.new(element, { fontFamily: cssVar('--font-sans'), fontSize: 12 });
 	root.setThemes([AnimatedTheme.new(root), ResponsiveTheme.new(root)]);
-	root.locale = koKR;
+	if (lang === 'ko')
+	{
+		root.locale = koKR;
+	}
 	root.interfaceColors.setAll({
 		grid: tokenColor('--color-border'),
 		text: tokenColor('--color-text-tertiary'),
@@ -175,7 +179,7 @@ export function LineChart({ specs, data, maxX, label }: LineChartProps): ReactEl
 		<figure className="line-chart">
 			<figcaption className="sr-only">{label}</figcaption>
 			<div ref={box} className="line-chart__plot" />
-			{empty && <p className="line-chart__empty muted">[측정 후 표시]</p>}
+			{empty && <p className="line-chart__empty muted">{t('[측정 후 표시]', '[shown once measured]')}</p>}
 		</figure>
 	);
 }
